@@ -7,3 +7,5 @@ Buildings, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resize
 Voices recorded with Kokoro-82M, Apache 2.0.
 
 Vehicles by Kenney and surface textures from Poly Haven, both CC0.
+
+Gun, hit and explosion sounds are built from the Sci-fi Sounds and Impact Sounds packs by Kenney (kenney.nl), CC0 1.0.

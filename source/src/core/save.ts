@@ -4,16 +4,16 @@ import type { ModuleId } from '../data/research';
 export interface SlotCfg { fam: FamId; main: string; accent: string; finish: Finish }
 export interface Loadout { name: string; frame: FamId; slots: Record<Slot, SlotCfg>; glow: string; weapons: Record<WSlot, WeaponId | null>; ability: AbilityId; modules: ModuleId[] }
 export interface Settings { quality: 'low' | 'medium' | 'high' | 'ultra'; autoRes: boolean; motionBlur: boolean; bloom: boolean; shake: number; fov: number; sens: number; invertY: boolean; master: number; music: number; sfx: number; voice: boolean; touch: 'auto' | 'on' | 'off'; dayCycle: boolean; weather: 'auto' | 'clear' | 'rain' | 'overcast'; difficulty: 'easy' | 'normal' | 'hard'; showFps: boolean }
-export type Action = 'fwd' | 'back' | 'left' | 'right' | 'up' | 'down' | 'boost' | 'dodge' | 'secondary' | 'interact' | 'ability' | 'lock' | 'cinematic' | 'map' | 'flare' | 'hover' | 'focus' | 'slam' | 'blast';
-export const ACTIONS: Record<Action, string> = { fwd: 'Fly forward', back: 'Fly back', left: 'Strafe left', right: 'Strafe right', up: 'Ascend / take off (tap to jump)', down: 'Descend / land', boost: 'Boost', dodge: 'Dash (any direction)', secondary: 'Secondary weapon', interact: 'Interact', ability: 'Special ability', lock: 'Cycle target lock', cinematic: 'Cinematic camera', map: 'City map', flare: 'Countermeasures', hover: 'Hover hold', focus: 'Target focus', slam: 'Ground slam', blast: 'Charged palm blast' };
-export const DEFAULT_KEYS: Record<Action, string> = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', up: 'Space', down: 'ControlLeft', boost: 'ShiftLeft', dodge: 'KeyQ', secondary: 'KeyE', interact: 'KeyF', ability: 'KeyR', lock: 'KeyT', cinematic: 'KeyC', map: 'KeyM', flare: 'KeyX', hover: 'KeyH', focus: 'KeyV', slam: 'KeyG', blast: 'KeyB' };
+export type Action = 'fwd' | 'back' | 'left' | 'right' | 'up' | 'down' | 'boost' | 'dodge' | 'secondary' | 'interact' | 'ability' | 'lock' | 'cinematic' | 'map' | 'flare' | 'hover' | 'focus' | 'slam' | 'blast' | 'scan';
+export const ACTIONS: Record<Action, string> = { fwd: 'Fly forward', back: 'Fly back', left: 'Strafe left', right: 'Strafe right', up: 'Ascend / take off (tap to jump)', down: 'Descend / land', boost: 'Boost', dodge: 'Dash (any direction)', secondary: 'Secondary weapon', interact: 'Interact', ability: 'Special ability', lock: 'Cycle target lock', cinematic: 'Cinematic camera', map: 'City map', flare: 'Countermeasures', hover: 'Hover hold', focus: 'Target focus', slam: 'Ground slam', blast: 'Charged palm blast', scan: 'Scan pulse' };
+export const DEFAULT_KEYS: Record<Action, string> = { fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', up: 'Space', down: 'ControlLeft', boost: 'ShiftLeft', dodge: 'KeyQ', secondary: 'KeyE', interact: 'KeyF', ability: 'KeyR', lock: 'KeyT', cinematic: 'KeyC', map: 'KeyM', flare: 'KeyX', hover: 'KeyH', focus: 'KeyV', slam: 'KeyG', blast: 'KeyB', scan: 'KeyZ' };
 /** Adds keys for actions newer than the save without stealing a key the player already uses. */
 function mergeKeys(old: Partial<Record<Action, string>> = {}) {
   const out = { ...old } as Record<Action, string>, used = new Set(Object.values(old));
   for (const a of Object.keys(DEFAULT_KEYS) as Action[]) { if (out[a]) continue; const free = [DEFAULT_KEYS[a], 'KeyJ', 'KeyK', 'KeyL', 'KeyN', 'KeyU', 'KeyY', 'KeyP', 'KeyO', 'KeyI'].find((c) => !used.has(c)) ?? DEFAULT_KEYS[a]; out[a] = free; used.add(free); }
   return out;
 }
-export interface Stats { kills: number; topSpeed: number; distance: number; bridges: number; maxCombo: number; caches: number; bosses: number; rams: number; landings: number }
+export interface Stats { kills: number; topSpeed: number; distance: number; bridges: number; maxCombo: number; caches: number; bosses: number; rams: number; landings: number; calls: number }
 export interface Profile {
   v: 1; started: boolean; res: Cost; missions: Record<string, number>; frames: FamId[]; parts: Partial<Record<Slot, FamId[]>>; weapons: WeaponId[]; weaponLv: Partial<Record<WeaponId, number>>;
   research: Record<string, number>; finishes: Finish[]; modules: ModuleId[]; loadouts: Loadout[]; active: number; caches: number[]; sites: string[]; races: Record<string, number>; challenges: string[]; stats: Stats; settings: Settings; keys: Record<Action, string>;
@@ -27,7 +27,7 @@ export function factoryLoadout(id: FamId): Loadout {
 export const defaultSettings = (): Settings => ({ quality: 'high', autoRes: true, motionBlur: true, bloom: true, shake: 0.8, fov: 65, sens: 1, invertY: false, master: 0.8, music: 0.5, sfx: 0.9, voice: true, touch: 'auto', dayCycle: true, weather: 'auto', difficulty: 'normal', showFps: false });
 export const newProfile = (settings?: Settings, keys?: Record<Action, string>): Profile => ({
   v: 1, started: false, res: { alloy: 300, data: 80, cores: 0 }, missions: {}, frames: ['fledgling'], parts: {}, weapons: ['pulse', 'wrist'], weaponLv: {}, research: {}, finishes: ['gloss', 'matte', 'worn'], modules: [],
-  loadouts: [factoryLoadout('fledgling')], active: 0, caches: [], sites: [], races: {}, challenges: [], stats: { kills: 0, topSpeed: 0, distance: 0, bridges: 0, maxCombo: 0, caches: 0, bosses: 0, rams: 0, landings: 0 },
+  loadouts: [factoryLoadout('fledgling')], active: 0, caches: [], sites: [], races: {}, challenges: [], stats: { kills: 0, topSpeed: 0, distance: 0, bridges: 0, maxCombo: 0, caches: 0, bosses: 0, rams: 0, landings: 0, calls: 0 },
   settings: settings ?? defaultSettings(), keys: keys ?? { ...DEFAULT_KEYS },
 });
 const KEY = 'keelborne.save.v1';

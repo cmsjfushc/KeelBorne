@@ -40,6 +40,8 @@ class AudioSys {
   play(n: string, dist = 0, k = 1, p = 1, pan = 0) {
     if (!this.ctx || this.ctx.state !== 'running') return; const v = k * clamp(1.05 - dist / 900) ** 2, now = this.ctx.currentTime; if (v < 0.02 || now - (this.last[n] ?? 0) < (GAP[n] ?? 0.03)) return; this.last[n] = now; if (this.take(n, v, dist, p, pan)) return; const r = rand(0.94, 1.06) * p;
     switch (n) {
+      case 'siren': for (let i = 0; i < 2; i++) { this.tone('triangle', 620, 1180, 0.8, v * 0.1, i * 1.6, 0.5); this.tone('triangle', 1180, 620, 0.8, v * 0.1, i * 1.6 + 0.8, 0.5); } break;
+      case 'scan': this.tone('sine', 520, 1560, 0.35, v * 0.16, 0, 0.6); this.tone('sine', 1560, 1480, 0.7, v * 0.07, 0.3, 0.8); this.hiss('bandpass', 900, 5200, 0.6, v * 0.08, 0, 0.5, 2); break;
       case 'pulse': case 'foe': case 'sentry': this.tone('triangle', 1500 * r, 210, 0.16, 0.24 * v); this.tone('square', 520 * r, 90, 0.09, 0.07 * v); this.hiss('bandpass', 3800, 700, 0.1, 0.13 * v); break;
       case 'cannon': this.tone('sine', 230 * r, 32, 0.55, 0.65 * v, 0, 0.4); this.tone('sawtooth', 850, 60, 0.3, 0.13 * v); this.hiss('lowpass', 3500, 160, 0.5, 0.35 * v, 0, 0.4); break;
       case 'rail': this.tone('sawtooth', 2800, 60, 0.32, 0.2 * v, 0, 0.5); this.hiss('highpass', 1500, 6000, 0.28, 0.32 * v, 0, 0.6); this.tone('sine', 130, 30, 0.4, 0.5 * v); break;

@@ -27,6 +27,8 @@ class AudioSys {
     } catch { return 0; }
   }
   private duck(t: number, m: number, e: number) { const s = profile.settings; this.mus.gain.setTargetAtTime(s.music * 0.55 * m, t, 0.12); this.sfx.gain.setTargetAtTime(s.sfx * e, t, 0.12); }
+  /** Pulls the music back for a heavy hit, so the impact has room. Never fights a spoken line. */
+  dip(hold: number) { if (!this.ctx || this.ctx.state !== 'running' || this.voice) return; const t = this.ctx.currentTime, m = this.mus.gain, v = profile.settings.music * 0.55; m.cancelScheduledValues(t); m.setTargetAtTime(v * 0.4, t, 0.015); m.setTargetAtTime(v, t + hold + 0.08, 0.16); }
   /** Fades out whoever is speaking. */
   hush() { const v = this.voice; if (!v || !this.ctx) return; this.voice = null; const t = this.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, 0.03); try { v.s.stop(t + 0.15); } catch { /* already over */ } this.volumes(); }
   private clips: Record<string, AudioBuffer[]> = {}; private turn: Record<string, number> = {};

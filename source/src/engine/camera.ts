@@ -7,6 +7,8 @@ export class CameraRig {
   shake(v: number) { this.sh = Math.min(1.4, this.sh + v * profile.settings.shake); }
   /** A short shove back and wide, for launches and impacts. */
   punch(v: number) { this.kickK = Math.max(this.kickK, v * profile.settings.shake); }
+  /** Degrees of instant widening on a heavy hit, gone in a fifth of a second. Capped so stacked blasts stay readable. */
+  jolt(v: number) { this.jk = Math.min(6, this.jk + v * profile.settings.shake); } private jk = 0;
   /** Gun recoil: the view jumps up and to the side, then springs back to exactly where you aimed. */
   recoil(k: number, side = 0) { this.rv.x += k * profile.settings.shake; this.rv.y += side * k * 0.45 * profile.settings.shake; }
   private rv = new THREE.Vector2(); rk = new THREE.Vector2();
@@ -23,7 +25,7 @@ export class CameraRig {
       const side = piv.clone().sub(p.pos), sl = side.length(); if (sl > 0.05) { side.divideScalar(sl); const free = G.city.ray(p.pos, side, sl + 0.4) - 0.4; if (free < sl) piv.copy(p.pos).addScaledVector(side, Math.max(0, free)); } const L = clamp(G.city.ray(piv, back, this.dist + 0.6) - 0.5, 0.6, this.dist); this.len = L < this.len ? L : damp(this.len, L, 6, dt); c.position.copy(piv).addScaledVector(back, this.len); const gy = G.city.ground_(c.position.x, c.position.z, c.position.y + 1) + 0.4; if (c.position.y < gy) c.position.y = gy;
       this.roll = damp(this.roll, p.grounded ? 0 : p.bank * 0.24 * (0.3 + k), 4, dt); c.up.set(0, 1, 0); c.lookAt(piv.clone().addScaledVector(look, 60)); c.rotateX(sy * 0.05 + this.rk.x); c.rotateY(sx * 0.05 - this.rk.y); c.rotateZ(this.roll + sr * 0.05); this.fov = damp(this.fov, s.fov + (k * 11 + boost * 5 + od * 12 + p.rush * 5 + this.slamW * 9 + this.kickK * 9 - p.charge * 5) * (1 - aim) - aim * 22, 4.5, dt);
     }
-    c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); const dy = (p.yaw - this.py) / Math.max(dt, 0.004), dp = (p.pitch - this.pp) / Math.max(dt, 0.004); this.py = p.yaw; this.pp = p.pitch; const mb = s.motionBlur ? 1 : 0; this.pan.set(damp(this.pan.x, clamp(dy * 0.012, -0.05, 0.05), 12, dt), damp(this.pan.y, clamp(-dp * 0.012, -0.05, 0.05), 12, dt)); const U = post.u; U.pan.value.copy(this.pan).multiplyScalar(mb * (this.cinematic ? 0 : 1)); U.speed.value = this.cinematic ? 0 : mb * clamp((sp - 60) / 330) * (0.7 + boost * 0.4 + od * 0.5); this.air(post, sp, boost, od); U.hurt.value = p.hurt; U.time.value = this.t; U.bars.value = this.bars; U.slow.value = damp(U.slow.value, p.has('slipstream') ? 1 : 0, 6, dt);
+    this.jk *= Math.exp(-dt / 0.16); if (this.jk < 0.01) this.jk = 0; c.fov = this.fov + this.jk * (this.cinematic ? 0 : input.aim ? 0.4 : 1); c.updateProjectionMatrix(); c.updateMatrixWorld(); const dy = (p.yaw - this.py) / Math.max(dt, 0.004), dp = (p.pitch - this.pp) / Math.max(dt, 0.004); this.py = p.yaw; this.pp = p.pitch; const mb = s.motionBlur ? 1 : 0; this.pan.set(damp(this.pan.x, clamp(dy * 0.012, -0.05, 0.05), 12, dt), damp(this.pan.y, clamp(-dp * 0.012, -0.05, 0.05), 12, dt)); const U = post.u; U.pan.value.copy(this.pan).multiplyScalar(mb * (this.cinematic ? 0 : 1)); U.speed.value = this.cinematic ? 0 : mb * clamp((sp - 60) / 330) * (0.7 + boost * 0.4 + od * 0.5); this.air(post, sp, boost, od); U.hurt.value = p.hurt; U.time.value = this.t; U.bars.value = this.bars; U.slow.value = damp(U.slow.value, p.has('slipstream') ? 1 : 0, 6, dt);
   }
   /** Wind lines at the frame edge, and heat over the hand and foot jets. */
   private air(post: Post, sp: number, boost: number, od: number) {

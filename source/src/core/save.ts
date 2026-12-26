@@ -24,7 +24,9 @@ export function factoryLoadout(id: FamId): Loadout {
   for (const s of SLOTS) slots[s] = { fam: id, main: f.colors[0], accent: f.colors[1], finish: f.finish };
   return { name: f.name, frame: id, slots, glow: f.glow, weapons: { handL: 'pulse', handR: 'pulse', forearms: 'wrist', shoulders: null, back: null, chest: null, legs: null }, ability: f.ability, modules: [] };
 }
-export const defaultSettings = (): Settings => ({ quality: 'high', autoRes: true, motionBlur: true, bloom: true, shading: true, shake: 0.8, fov: 65, sens: 1, invertY: false, master: 0.8, music: 0.5, sfx: 0.9, voice: true, touch: 'auto', dayCycle: true, weather: 'auto', difficulty: 'normal', showFps: false, slowmo: true });
+/** Phones and tablets: a finger is the main pointer. */ export const handheld = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse) and (hover:none)').matches;
+const weak = ((navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8) <= 3;
+export const defaultSettings = (): Settings => ({ quality: handheld ? (weak ? 'low' : 'medium') : 'high', autoRes: true, motionBlur: !handheld, bloom: true, shading: !handheld, shake: 0.8, fov: 65, sens: 1, invertY: false, master: 0.8, music: 0.5, sfx: 0.9, voice: true, touch: 'auto', dayCycle: true, weather: 'auto', difficulty: 'normal', showFps: false, slowmo: true });
 export const newProfile = (settings?: Settings, keys?: Record<Action, string>): Profile => ({
   v: 1, started: false, res: { alloy: 300, data: 80, cores: 0 }, missions: {}, frames: ['fledgling'], parts: {}, weapons: ['pulse', 'wrist'], weaponLv: {}, research: {}, finishes: ['gloss', 'matte', 'worn'], modules: [],
   loadouts: [factoryLoadout('fledgling')], active: 0, caches: [], sites: [], races: {}, challenges: [], stats: { kills: 0, topSpeed: 0, distance: 0, bridges: 0, maxCombo: 0, caches: 0, bosses: 0, rams: 0, landings: 0, calls: 0, waves: 0 },

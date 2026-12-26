@@ -21,7 +21,7 @@ An original open-world armored-flight game for the browser. Three.js, React, Typ
     npm run build                     # dist/
     npx vite build --mode single      # dist-single/index.html, one self-contained file
 
-Tests need Playwright and a running dev server: `npm test` (menus, workshop, saving), `node tests/bot.mjs m1 m2` (plays missions), `node tests/gates.mjs` (gate and cache placement), `node tests/phone.mjs` (phones get a "use a computer" note).
+Tests need Playwright and a running dev server: `npm test` (menus, workshop, saving), `node tests/bot.mjs m1 m2` (plays missions), `node tests/gates.mjs` (gate and cache placement), `node tests/phone.mjs` (plays on emulated phones with real touches).
 
 - `src/engine` renderer, flight, camera, audio, workshop scene
 - `src/world` city and terrain

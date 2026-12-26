@@ -31,3 +31,5 @@ class Input {
 }
 export const input = new Input();
 export const keyLabel = (c: string) => c.replace(/^Key|^Digit/, '').replace('ControlLeft', 'Left Ctrl').replace('ShiftLeft', 'Shift').replace('AltLeft', 'Left Alt').replace(/^Arrow/, 'Arrow ');
+/** What to tell the player to press: a key, or the name on the touch button. */
+export const useKey = () => (input.touch.on ? 'Use' : keyLabel(profile.keys.interact));

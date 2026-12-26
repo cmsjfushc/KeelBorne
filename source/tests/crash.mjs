@@ -21,9 +21,11 @@ const r = await p.evaluate(() => {
   // recovery
   reset(); a.place(ox, 420, oz); a.n.set(0, 1, 0); a.lose(1.7, a.n, 60); H.add('boost'); let tb = S(3, null, 1 / 60), tr = 0; H.clear(); out.recover = [a.tumble, a.dead]; void tb; void tr;
   // the burst ability refuses to fire at a wall
+  C.mend(); // fifteen fatal crashes into one tower do bring it down
   if (wall) { reset(); save.profile.loadouts = [save.factoryLoadout('heron')]; save.profile.active = 0; a.refresh(true); const z = (wall.z0 + wall.z1) / 2; const go = (yaw, y) => { a.place(wall.x0 - 60, y, z, yaw); a.ability.cd = 0; S(0.1); input.press('ability'); S(0.1); return a.speed; }; out.boom = [go(-Math.PI / 2, 70), go(Math.PI / 2, 900)]; save.resetProfile(); save.profile.settings.voice = false; a.refresh(true); }
   // cars and lamps
   reset(); let car = -1; for (let i = 0; i < C.movers.length; i++) { const m = C.movers[i]; if (m.lane.y < 1 && !m.gone) { car = i; break; } } { const q = C.spot(C.movers[car]), y = C.movers[car].lane.y + 1.4; a.place(q.x, y + 8, q.z); a.vel.set(0, -55, 0); S(0.3, null, 1 / 60); out.car = [C.movers[car].gone > 0, a.armor / a.stats.armor, a.dead]; }
+  C.mend();
   { let l = null; for (const g of C.lampAt.values()) for (const q of g) if (!l && C.ground_(q.x, q.z - 12) < 0.5 && C.ray({ x: q.x, y: 5, z: q.z - 12, clone() { return this; } }, { x: 0, y: 0, z: 1 }, 24) > 22) l = q; reset(); a.place(l.x, 5, l.z - 8); a.vel.set(0, 0, 50); S(0.4, null, 1 / 60); out.lamp = [C.felled.length, a.dead]; C.mend(); out.mended = [C.felled.length, C.movers.filter((m) => m.gone).length]; }
   // enemies
   const foe = (kind, v, pos) => { reset(); a.place(ox, 600, oz + 300); const f = G.foes.spawn(kind, a.pos.clone().set(...pos)); f.alert = false; f.stun = 3; f.vel.set(...v); return f; };

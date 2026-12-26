@@ -13,7 +13,7 @@ function mergeKeys(old: Partial<Record<Action, string>> = {}) {
   for (const a of Object.keys(DEFAULT_KEYS) as Action[]) { if (out[a]) continue; const free = [DEFAULT_KEYS[a], 'KeyJ', 'KeyK', 'KeyL', 'KeyN', 'KeyU', 'KeyY', 'KeyP', 'KeyO', 'KeyI'].find((c) => !used.has(c)) ?? DEFAULT_KEYS[a]; out[a] = free; used.add(free); }
   return out;
 }
-export interface Stats { kills: number; topSpeed: number; distance: number; bridges: number; maxCombo: number; caches: number; bosses: number; rams: number; landings: number; calls: number; waves: number }
+export interface Stats { kills: number; topSpeed: number; distance: number; bridges: number; maxCombo: number; caches: number; bosses: number; rams: number; landings: number; calls: number; waves: number; felled?: number }
 export interface Profile {
   v: 1; started: boolean; res: Cost; missions: Record<string, number>; frames: FamId[]; parts: Partial<Record<Slot, FamId[]>>; weapons: WeaponId[]; weaponLv: Partial<Record<WeaponId, number>>;
   research: Record<string, number>; finishes: Finish[]; modules: ModuleId[]; loadouts: Loadout[]; active: number; caches: number[]; sites: string[]; races: Record<string, number>; challenges: string[]; stats: Stats; settings: Settings; keys: Record<Action, string>;

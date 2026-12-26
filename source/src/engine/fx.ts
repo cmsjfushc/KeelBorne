@@ -22,7 +22,7 @@ class Particles {
   }
   flush() {
     if (this.hi < 0) return;
-    for (const a of [this.p, this.v, this.c, this.d]) { a.clearUpdateRanges(); if (!this.wrapped) a.addUpdateRange(this.lo * a.itemSize, (this.hi - this.lo + 1) * a.itemSize); a.needsUpdate = true; }
+    for (const a of [this.p, this.v, this.c, this.d]) { /* the renderer clears these once sent, so steps that run between two frames all get through */ if (this.wrapped || a.updateRanges.length > 12) { a.clearUpdateRanges(); a.addUpdateRange(0, a.array.length); } else a.addUpdateRange(this.lo * a.itemSize, (this.hi - this.lo + 1) * a.itemSize); a.needsUpdate = true; }
     this.lo = Infinity; this.hi = -1; this.wrapped = false;
   }
 }
@@ -36,7 +36,7 @@ export class FX {
   time = { value: 0 }; px = { value: 700 }; private add: Particles; private smoke: Particles; private lights: { l: THREE.PointLight; k: number }[] = []; private beams: Beam[] = []; private rings: Ring[] = [];
   private chunks: Chunk[] = []; private debris: THREE.InstancedMesh; shake = 0; private col = new THREE.Color(); private budget = 1;
   constructor(public scene: THREE.Scene, q: number) {
-    this.budget = q; this.add = new Particles(Math.round(9000 * q), true, this.time, this.px); this.smoke = new Particles(Math.round(2600 * q), false, this.time, this.px); scene.add(this.add.mesh, this.smoke.mesh);
+    this.budget = q; this.add = new Particles(Math.round(9000 * q), true, this.time, this.px); this.smoke = new Particles(Math.round(4600 * q), false, this.time, this.px); scene.add(this.add.mesh, this.smoke.mesh);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa55, 0, 140, 1.6); scene.add(l); this.lights.push({ l, k: 0 }); }
     const bg = new THREE.CylinderGeometry(1, 1, 1, 14, 12, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
     for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, uniforms: { t: this.time, op: { value: 1 }, w: { value: 1 }, len: { value: 1 }, col: { value: new THREE.Color() } }, vertexShader: BEAM.v, fragmentShader: BEAM.f })); m.visible = false; m.frustumCulled = false; scene.add(m); this.beams.push({ m, life: 0, max: 1, w: 1 }); }

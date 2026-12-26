@@ -41,10 +41,13 @@ export class Buildings {
       this.sets.push({ lod, list: l, top: raw.h, rad: Math.hypot(raw.w, raw.d, raw.h) / 2, m: l.map((b) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0.36, b.z), Q.setFromAxisAngle(up, (b.r * Math.PI) / 2), new THREE.Vector3(b.s, b.s, b.s))), c: l.map((b) => new THREE.Color(b.tint, b.tint * 0.99, b.tint * 0.97)) });
     }
   }
+  private dirty = false; private gone = new Set<Placed>(); private home = new Map<Placed, THREE.Matrix4>();
+  /** Moves a building by `m`, puts it back with null, or hides it. */
+  shift(b: Placed, m: THREE.Matrix4 | null, gone: boolean) { this.dirty = true; if (gone) this.gone.add(b); else this.gone.delete(b); const s = this.sets.find((x) => x.list.includes(b)); if (!s) return; const i = s.list.indexOf(b); let h = this.home.get(b); if (!h) this.home.set(b, (h = s.m[i].clone())); s.m[i].copy(h); if (m) s.m[i].premultiply(m); }
   update(cam: THREE.Vector3, q: THREE.Quaternion) {
-    const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); if (cam.distanceToSquared(this.pos) < 36 && f.dot(this.dir) > 0.9995) return; this.pos.copy(cam); this.dir.copy(f); const n = [0, 0, 0];
+    const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); if (!this.dirty && cam.distanceToSquared(this.pos) < 36 && f.dot(this.dir) > 0.9995) return; this.dirty = false; this.pos.copy(cam); this.dir.copy(f); const n = [0, 0, 0];
     for (const s of this.sets) {
-      n.fill(0); s.list.forEach((p, i) => {
+      n.fill(0); s.list.forEach((p, i) => { if (this.gone.has(p)) return;
         const x = p.x - cam.x, z = p.z - cam.z, h = s.top * p.s, d = Math.hypot(x, z, Math.max(0, cam.y - h)), y = h / 2 - cam.y, len = Math.hypot(x, y, z), rad = s.rad * p.s;
         // a wide cone around the view; anything close stays, since its shadow may fall into the picture
         if (d > 300 && len > rad) { const c = (x * f.x + y * f.y + z * f.z) / len, a = Math.asin(Math.min(1, rad / len)); if (Math.acos(Math.max(-1, Math.min(1, c))) > 1.02 + a) return; }

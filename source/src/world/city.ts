@@ -7,9 +7,9 @@ import { loadTex, Trees, type Tree } from './trees';
 import ASPHALT from './tex/asphalt_02.webp';
 import PAVING from './tex/concrete_pavement.webp';
 import WALL from './tex/concrete_wall_008.webp';
-import type { Stuff } from '../engine/impact'; import { healScars, scarred } from './scars';
+import type { Stuff } from '../engine/impact'; import { healScars, scarred } from './scars'; import { Collapse, type Frame } from './collapse';
 import { cellOf, HALF, isLand, N, P, POI, terrain, zoneAt } from './map';
-export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m?: Stuff }
+export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m?: Stuff; /** The building it belongs to, if that can fall. */ own?: Frame }
 type Shape = 'box' | 'round' | 'taper' | 'hex' | 'wedge';
 interface Inst { s: Shape; x: number; y: number; z: number; w: number; h: number; d: number; r: number; col: THREE.Color; seed: number; style: number }
 const HC = 100; // collision hash cell
@@ -113,8 +113,8 @@ export class City {
   /** Puts a random model from a set on a square lot, scaled to fit it but never past `max`. */
   private place(set: string[], x: number, z: number, lot: number, scale: number, max = scale, straight = false) {
     const R = this.rnd, c = set.filter(has), u = (k: string) => this.used.get(k) ?? 0, a = pick2(c, R), b2 = pick2(c, R), m = u(b2) < u(a) ? b2 : a, i = info(m), r = straight ? (R() < 0.5 ? 0 : 2) : Math.floor(R() * 4), s = Math.min(max, Math.max(scale, 0), lot / Math.max(i.w, i.d)), fit = max > scale ? Math.min(max, lot / Math.max(i.w, i.d)) : s, b: Placed = { m, x, z, s: fit, r, tint: 0.86 + R() * 0.2 };
-    this.used.set(m, u(m) + 1); this.blds.push(b); let top: number[] | null = null; this.stuff = TOWERS.includes(m) || OFFICES.includes(m) ? 'glass' : SHEDS.includes(m) ? 'metal' : 'concrete'; for (const q of solids(b)) { this.solid(q[0], 0, q[1], q[2], q[4], q[3]); if (q[2] * q[3] > 60 && (!top || q[4] > top[4] + 0.5)) top = q; }
-    this.stuff = 'concrete'; if (top) { this.roofs.push(V(top[0], top[4], top[1])); if (top[4] > 100) this.blink.push(top[0], top[4] + 6, top[1]); }
+    this.used.set(m, u(m) + 1); this.blds.push(b); let top: number[] | null = null; this.stuff = TOWERS.includes(m) || OFFICES.includes(m) ? 'glass' : SHEDS.includes(m) ? 'metal' : 'concrete'; const at = this.boxes.length; for (const q of solids(b)) { this.solid(q[0], 0, q[1], q[2], q[4], q[3]); if (q[2] * q[3] > 60 && (!top || q[4] > top[4] + 0.5)) top = q; }
+    this.stuff = 'concrete'; this.lots.set(b, this.boxes.slice(at)); if (top) { this.roofs.push(V(top[0], top[4], top[1])); if (top[4] > 100) this.blink.push(top[0], top[4] + 6, top[1]); }
   }
   private districts() {
     const R = this.rnd;
@@ -180,10 +180,12 @@ const t = R(), city = near < 2.1;
       const H = big ? 96 : 46; const gs: THREE.BufferGeometry[] = [], cs: THREE.BufferGeometry[] = []; for (const x of [515, 685]) { for (const s of [-1, 1]) { gs.push(new THREE.BoxGeometry(5, H + 12, 4).translate(x, H / 2 - 6, z + s * 14)); this.solid(x, -10, z + s * 14, 5, H + 12, 4); } for (const k of [0.55, 0.98]) gs.push(new THREE.BoxGeometry(4, 5, 28).translate(x, H * k, z)); }
       const c = (x: number) => { const t = Math.abs(x - 600); return t < 85 ? H * (0.12 + 0.88 * (t / 85) ** 2) : H * Math.max(0.02, 1 - (t - 85) / 68); }; for (const s of [-1, 1]) for (let x = 450; x < 750; x += 10) { const a = V(x, c(x), z + s * 13.6), b = V(x + 10, c(x + 10), z + s * 13.6), l = a.distanceTo(b); cs.push(new THREE.BoxGeometry(l, 0.7, 0.7).rotateZ(Math.atan2(b.y - a.y, 10)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, a.z)); if (c(x) > 3) cs.push(new THREE.BoxGeometry(0.25, c(x), 0.25).translate(x, c(x) / 2, a.z)); } this.mesh(mergeGeometries(gs)!, red); this.mesh(mergeGeometries(cs)!, cab); if (big) this.blink.push(515, 104, z, 685, 104, z); }
   }
+  private lots = new Map<Placed, Box[]>(); /** Which buildings are hurt, falling or down. */ falls!: Collapse;
   private flush() {
     const mat = scarred(facadeMat(), 'facade'), dm = scarred(pavingMat(), 'paving'), geos = {} as Record<Shape, THREE.BufferGeometry>; for (const s of Object.keys(SHAPES) as Shape[]) geos[s] = SHAPES[s]();
     const run = (list: Inst[], m: THREE.Material, facade: boolean) => { const C = 600, bins = new Map<string, Inst[]>(); for (const i of list) { const k = `${i.s}|${Math.floor(i.x / C)}|${Math.floor(i.z / C)}`; (bins.get(k) ?? bins.set(k, []).get(k)!).push(i); } const M = new THREE.Matrix4(), Q = new THREE.Quaternion(); for (const [k, a] of bins) { const s = k.split('|')[0] as Shape, g = facade ? geos[s].clone() : geos[s]; if (facade) { const f = new Float32Array(a.length * 2); a.forEach((i, n) => f.set([i.seed, i.style], n * 2)); g.setAttribute('info', new THREE.InstancedBufferAttribute(f, 2)); } const im = new THREE.InstancedMesh(g, m, a.length); a.forEach((i, n) => { im.setMatrixAt(n, M.compose(V(i.x, i.y, i.z), Q.setFromAxisAngle(V(0, 1, 0), i.r), V(i.w, i.h, i.d))); im.setColorAt(n, i.col); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.group.add(im); if (!facade) { im.userData.c = im.boundingSphere!.center.clone(); this.near.push(im); } } };
     run(this.insts, mat, true); this.real = new Buildings(this.blds, this.group, cityU.night, this.chunkDist * 0.085); run(this.detail, dm, false);
+    this.falls = new Collapse(dm, this.group, (b, m, gone) => this.real.shift(b, m, gone), { caches: this.caches, beacons: () => this.beacons.geometry.attributes.position as THREE.BufferAttribute }); for (const b of this.blds) this.falls.add(b, this.lots.get(b)!);
   }
   /** Where the emergency crews are, if anywhere. */ scene: THREE.Vector3 | null = null; private crew: THREE.Matrix4[] = []; private bars!: THREE.Points; private hot = new THREE.Vector3(-375, 0, -75);
   /** Sends police and ambulances to park beside a spot, and a news helicopter to circle it. */
@@ -201,7 +203,7 @@ const t = R(), city = near < 2.1;
   takeLamp(l: Lamp) { const m = new THREE.Matrix4(); l.im.getMatrixAt(l.i, m); this.felled.push({ l, m: m.clone() }); l.im.setMatrixAt(l.i, new THREE.Matrix4().makeScale(0, 0, 0)); l.im.instanceMatrix.needsUpdate = true; if (this.felled.length > 60) this.stand(this.felled.shift()!); return m; }
   private stand(f: { l: Lamp; m: THREE.Matrix4 }) { f.l.im.setMatrixAt(f.l.i, f.m); f.l.im.instanceMatrix.needsUpdate = true; }
   /** Puts the city back together, for a fresh mission. */
-  mend() { healScars(); for (const f of this.felled) this.stand(f); this.felled = []; for (const m of this.movers) m.gone = 0; }
+  mend() { healScars(); this.falls.mend(); for (const f of this.felled) this.stand(f); this.felled = []; for (const m of this.movers) m.gone = 0; }
   private traffic() {
     const R = this.rnd; for (let k = -N; k <= N; k++) for (const ax of ['x', 'z'] as const) { let start: number | null = null; for (let c = -N; c <= N; c++) { const land = c < N && k > -14 && k < N && (ax === 'x' ? isLand(c, k) && isLand(c, k - 1) : c > -14 && isLand(k, c) && isLand(k - 1, c)) && (ax === 'x' ? zoneAt(c, k) !== 'airport' && zoneAt(c, k) !== 'hills' : zoneAt(k, c) !== 'airport' && zoneAt(k, c) !== 'hills'); if (land && start === null) start = c; if (!land && start !== null) { if (c - start > 1) for (const o of [-9.5, -4, 4, 9.5]) this.lanes.push({ ax, c: k * P + o, a: start * P + 6, b: c * P - 6, y: 0.05, dir: (o > 0 ? 1 : -1) * (ax === 'x' ? 1 : -1), sp: 13 }); start = null; } } }
     const len = this.lanes.reduce((a, l) => a + (l.b - l.a) * (l.sp > 20 ? 3 : 1), 0), n = Math.round(1500 * this.density); for (const l of this.lanes) { const m = Math.round((((l.b - l.a) * (l.sp > 20 ? 3 : 1)) / len) * n); for (let i = 0; i < m; i++) this.movers.push({ lane: l, t: (i + R() * 0.8) / m, sp: l.sp * (0.94 + R() * 0.12) }); }

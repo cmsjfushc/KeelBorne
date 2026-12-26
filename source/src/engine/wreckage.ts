@@ -13,7 +13,7 @@ class Wreckage {
     for (let i = 0; i < 6 + 54 * k; i++) { v.randomDirection(); v.addScaledVector(n, 0.25 - v.dot(n) + Math.abs(v.dot(n)) * (wet ? 2.2 : 0.8)).multiplyScalar(rand(4, 12 + 22 * k)); fx.puff(at, v, dust, rand(0.9, 1.8 + 2.6 * k), 0.5 + 1.2 * k, 2 + 7 * k, 2); }
     if (k > 0.55 && !wet) { for (let i = 0; i < 16; i++) fx.puff(at, V(rand(-3, 3), rand(3, 10), rand(-3, 3)), pick(['#2b2826', '#45403c']), rand(2, 4), 1, 6, 1); fx.flash(V().copy(at).addScaledVector(n, 2), '#ffc890', 50 + 60 * k); }
     if (k > 0.3) fx.ring(V().copy(at).addScaledVector(n, 0.15), 4 + 9 * k, wet ? '#8fa6a8' : '#5a5348', 0.4, n); audio.play(k > 0.5 ? 'bigboom' : 'clank', far, clamp(0.5 + k), 1.1 - 0.35 * k); if (stuff === 'glass' && k > 0.15) audio.play('shield', far, 0.8, 1.5); if (k > 0.2) audio.play('slam', far, clamp(k * 1.2), 1);
-    if (!wet && k > 0.5 && at.y < 8) this.blast(at, 5 + 9 * k);
+    if (stuff !== 'body' && stuff !== 'vehicle') G.city.falls.batter(at, 620 * k * mass, G.player.pos.distanceTo(at) < 4); if (!wet && k > 0.5 && at.y < 8) this.blast(at, 5 + 9 * k);
   }
   /** A rocket or heavy shell opens a wall. */
   shell(at: THREE.Vector3, dir: THREE.Vector3, r: number) { const q = at.clone().addScaledVector(dir, 0.6), n = V(); if (!G.city.collide(q, 0.5, n)) return; const m = G.city.touched(q); if (m === 'water') return; scar(at, 0.5 + r * 0.13, n.y > 0.6); G.fx.rubble(at, n, Math.min(16, 3 + r), 9 + r * 0.4, 0.1 + r * 0.012, TINT[m], n.y > 0.6 ? at.y : G.city.ground_(at.x + n.x * 3, at.z + n.z * 3, at.y)); }

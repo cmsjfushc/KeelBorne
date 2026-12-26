@@ -6,6 +6,8 @@ export function scar(p: THREE.Vector3, r: number, ground = false) {
   for (let i = 0; i < scarU.uScarN.value; i++) { const s = slots[i], R = Math.abs(s.w); if (s.w < 0 === ground && Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z) < Math.max(R, r) * 0.7) { s.w = Math.min(8, Math.cbrt(R ** 3 + r ** 3)) * (ground ? -1 : 1); return; } }
   slots[next].set(p.x, p.y, p.z, ground ? -r : r); next = (next + 1) % MAX; scarU.uScarN.value = Math.min(MAX, scarU.uScarN.value + 1);
 }
+/** Carries the damage on a falling building down with it. */
+export function sinkScars(f: { x0: number; x1: number; z0: number; z1: number }, dy: number) { for (const s of slots) if (s.w > 0 && s.x > f.x0 - 2 && s.x < f.x1 + 2 && s.z > f.z0 - 2 && s.z < f.z1 + 2) { s.y -= dy; if (s.y < -6) s.set(0, -9999, 0, 0); } }
 export function healScars() { for (const s of slots) s.set(0, -9999, 0, 0); scarU.uScarN.value = 0; next = 0; }
 /** Lets a city material show holes, cracks and soot. `key` keeps different materials from sharing one shader. */
 export function scarred<T extends THREE.Material>(m: T, key: string): T {

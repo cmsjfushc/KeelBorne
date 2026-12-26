@@ -54,13 +54,13 @@ export class Sky {
     u.sunCol.value = C('#fff3dc').lerp(C('#ff9a4a'), gold).multiplyScalar(1 - this.night); u.night.value = this.night; u.over.value = o; u.flash.value = this.flash;
     this.fog.color.copy(u.low.value).lerp(u.mid.value, 0.35); this.fog.density = 0.00015 + o * 0.00012 + this.rain * 0.00035 + this.night * 0.00004;
     const moon = this.night > 0.5; const L = this.sun; const d = V().copy(this.sunDir); if (moon) d.set(-d.x, Math.abs(d.y) + 0.25, -d.z).normalize(); d.y = Math.max(d.y, 0.12); d.normalize();
-    L.color.copy(moon ? C('#7f9fd0') : C('#fff1dc').lerp(C('#ffa766'), gold)); L.intensity = (moon ? 0.9 * smooth(0.5, 1, this.night) : 3.6 * (1 - this.night * 2)) * (1 - o * 0.72) + this.flash * 4; L.intensity = Math.max(L.intensity, 0.02);
+    L.color.copy(moon ? C('#7f9fd0') : C('#fff1dc').lerp(C('#ffa766'), gold)); L.intensity = (moon ? 0.9 * smooth(0.5, 1, this.night) : 4.7 * (1 - this.night * 2)) * (1 - o * 0.72) + this.flash * 4; L.intensity = Math.max(L.intensity, 0.02);
     const snap = 4; L.target.position.set(Math.round(focus.x / snap) * snap, Math.round(focus.y / snap) * snap, Math.round(focus.z / snap) * snap); L.position.copy(L.target.position).addScaledVector(d, 750);
-    this.hemi.color.copy(u.mid.value).lerp(this.warm, 0.6 * (1 - this.night)); this.hemi.groundColor.set(moon ? '#1c2634' : '#4d5049'); this.hemi.intensity = 0.5 + this.night * 0.9 + this.flash;
+    this.hemi.color.copy(u.mid.value).lerp(this.warm, 0.3 * (1 - this.night)); this.hemi.groundColor.set(moon ? '#1c2634' : '#4d5049'); this.hemi.intensity = 0.36 + o * 0.16 + this.night * 0.9 + this.flash;
     this.dome.position.copy(cam);
     this.rainMesh.visible = this.rain > 0.03; const ru = this.rainMesh.material.uniforms; ru.cam.value.copy(cam); ru.vel.value.copy(vel); ru.a.value = this.rain;
     this.envT -= dt; if (this.envT < 0 && (Math.abs(this.hour - this.envHour) > 0.25 || this.envHour === -99)) { this.bake(); this.envT = 4; }
-    this.scene.environmentIntensity = clamp(0.9 - this.night * 0.35, 0.3, 1);
+    this.scene.environmentIntensity = clamp(0.78 + o * 0.12 - this.night * 0.23, 0.3, 1);
   }
   bake() { this.envHour = this.hour; const old = this.rt; this.rt = this.pm.fromScene(this.envScene, 0, 0.1, 100); this.scene.environment = this.rt.texture; old?.dispose(); }
   get env() { return this.rt?.texture ?? null; }

@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShadePass } from './shade';
 const Lens = {
   uniforms: { tDiffuse: { value: null }, speed: { value: 0 }, pan: { value: new THREE.Vector2() }, hurt: { value: 0 }, slow: { value: 0 }, center: { value: new THREE.Vector2(0.5, 0.5) }, time: { value: 0 }, bars: { value: 0 }, lines: { value: 0 }, heat: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, aspect: { value: 1.78 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -20,14 +21,14 @@ const Lens = {
     gl_FragColor=vec4(c,1.); }`,
 };
 export class Post {
-  composer: EffectComposer; bloom: UnrealBloomPass; lens: ShaderPass; private rp: RenderPass;
+  composer: EffectComposer; shade = new ShadePass(); bloom: UnrealBloomPass; lens: ShaderPass; private rp: RenderPass;
   constructor(private r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, samples: number) {
     const s = r.getDrawingBufferSize(new THREE.Vector2());
-    this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples }));
+    this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples, depthTexture: new THREE.DepthTexture(s.x, s.y, THREE.UnsignedIntType) })); this.shade.cam = cam;
     this.rp = new RenderPass(scene, cam); this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.42, 0.55, 1.0); this.lens = new ShaderPass(Lens);
-    this.composer.addPass(this.rp); this.composer.addPass(this.bloom); this.composer.addPass(this.lens); this.composer.addPass(new OutputPass());
+    this.composer.addPass(this.rp); this.composer.addPass(this.shade); this.composer.addPass(this.bloom); this.composer.addPass(this.lens); this.composer.addPass(new OutputPass());
   }
-  use(scene: THREE.Scene, cam: THREE.Camera) { this.rp.scene = scene; this.rp.camera = cam; }
+  use(scene: THREE.Scene, cam: THREE.Camera) { this.rp.scene = scene; this.rp.camera = this.shade.cam = cam; }
   size(w: number, h: number, pr: number) { this.composer.setPixelRatio(pr); this.composer.setSize(w, h); this.bloom.setSize(w * pr / 2, h * pr / 2); this.u.aspect.value = w / h; }
   get u() { return this.lens.uniforms as typeof Lens.uniforms; }
   /** Heat and wind lines are set afresh each flying frame, so they are cleared once drawn. */

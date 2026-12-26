@@ -6,11 +6,11 @@ export interface Style { entry: Entry; color: string; tempo: number; pitch: numb
 export const STYLES: Record<FamId, Style> = {
   fledgling: { entry: 'crane', color: '#ffb060', tempo: 1.05, pitch: 0.86, spin: 2.2, swirl: 0.1, weight: 0.7, accent: 'clank', line: 'Cranes are moving. Keep your elbows in.' },
   kestrel: { entry: 'sweep', color: '#ffd08a', tempo: 1, pitch: 1, spin: 2.6, swirl: 1.1, weight: 0.5, accent: 'su_whir', line: 'Kestrel plates inbound.' },
-  heron: { entry: 'feather', color: '#a8ecff', tempo: 0.8, pitch: 1.3, spin: 1.2, swirl: 0.35, weight: 0.25, accent: 'dodge', line: 'Light plates. Blink and you will miss them.' },
+  heron: { entry: 'feather', color: '#a8ecff', tempo: 0.8, pitch: 1.3, spin: 1.2, swirl: 0.35, weight: 0.25, accent: 'dodge', line: 'Light plates. Blink and you’ll miss them.' },
   bastion: { entry: 'drop', color: '#ffe08a', tempo: 1.18, pitch: 0.64, spin: 0.6, swirl: 0, weight: 1, accent: 'su_hyd', line: 'Heavy plate overhead. Brace.' },
   nightjar: { entry: 'unfold', color: '#b48cff', tempo: 0.92, pitch: 0.94, spin: 0.5, swirl: 0.2, weight: 0.2, accent: 'su_scan', line: 'Nightjar is unfolding. Quietly, for once.' },
-  kiln: { entry: 'forge', color: '#ff7a3c', tempo: 1.08, pitch: 0.76, spin: 1.6, swirl: 0.3, weight: 0.8, accent: 'su_hyd', line: 'Plates are still hot. That is normal.' },
-  tempest: { entry: 'storm', color: '#7fd6ff', tempo: 0.92, pitch: 1.12, spin: 3.4, swirl: 2, weight: 0.45, accent: 'zap', line: 'Static is climbing. Do not touch anything.' },
+  kiln: { entry: 'forge', color: '#ff7a3c', tempo: 1.08, pitch: 0.76, spin: 1.6, swirl: 0.3, weight: 0.8, accent: 'su_hyd', line: 'Plates are still hot. That’s normal.' },
+  tempest: { entry: 'storm', color: '#7fd6ff', tempo: 0.92, pitch: 1.12, spin: 3.4, swirl: 2, weight: 0.45, accent: 'zap', line: 'Static is climbing. Don’t touch anything.' },
   solstice: { entry: 'halo', color: '#fff0b8', tempo: 1, pitch: 1.06, spin: 1, swirl: 0.5, weight: 0.5, accent: 'ring', line: 'Solstice, assembling in formation.' },
 };
 export const STAGES = ['Wake', 'Legs', 'Body', 'Arms', 'Helmet', 'Power'] as const;

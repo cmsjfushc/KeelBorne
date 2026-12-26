@@ -58,3 +58,7 @@ Tests need Playwright and a running dev server: `npm test` (menus, workshop, sav
 All of these can be changed in Settings. Tests: `node tests/moves.mjs [frame ...]` for the mechanics, `node tests/newkeys.mjs` for real key presses, `node tests/moveshots.mjs <frame> <hour>` for stills. Restart the dev server after editing files and before running `tests/bot.mjs`: hot reload can leave two copies of the save module, and the bot then flies the wrong suit.
 
 `src/data/flight.ts` gives each suit its own thrust build-up, turn-in, flame, trail, engine note and wake. `tests/feel.mjs` checks those differences, the HUD's link to real values, rooftop landings and a minute at speed downtown; `tests/feelshots.mjs <frame> <hour>` takes stills.
+
+## Voices
+
+WREN and Magpie are recorded ahead of time with Kokoro-82M (Apache 2.0) and stored in `src/data/voice.json`. After changing a spoken line, start the dev server and run `node tools/voice/lines.mjs > tools/voice/lines.json`, then `python tools/voice/record.py tools/voice/lines.json model.onnx voices.bin src/data/voice.json`. Only new lines are recorded. `node tests/voice.mjs` (dev server) checks them.

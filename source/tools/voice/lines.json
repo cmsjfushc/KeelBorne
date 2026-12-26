@@ -1,0 +1,892 @@
+[
+ {
+  "who": "WREN",
+  "t": "Nothing in range to focus on.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Wing drones away.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "It’s overheating. The heat exchanger on its back is open, hit that!",
+  "p": 3
+ },
+ {
+  "who": "MAGPIE",
+  "t": "Your new friends are holograms, Sorrel. Mostly.",
+  "p": 3
+ },
+ {
+  "who": "MAGPIE",
+  "t": "Fine. No more games.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "The ring is starving. When the petals open, put everything into the core.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "It’s pulling itself apart to reach you. Finish this, Imani.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Missile inbound. Roll, or drop countermeasures.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "It’s throwing scrap. Watch the arc.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Missile spread from the crown.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice patrol on scope. Salvage, if you want it.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Shield is down.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Armor at half. The paint was optimistic anyway.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Armor critical. Break contact or land at a repair pad.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Hull integrity failing, Imani.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Dead-man circuit fired. You owe me one.",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Energy reserves low. Ease off and let the core breathe.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Holding station. Boost to break out.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Icing risk up here. That’s our ceiling.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "On the pad. Patching you up.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Under the bridge. The harbor master is going to call again.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Hold to launch, or tap again in the air to light the thrusters.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Supersonic. Windows downtown send their regards.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Range is hot. The targets don’t shoot back, so no excuses.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Nest is dead. That district can sleep.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Imani? Imani!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Mission complete.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Picking up a buried signal nearby. Old Tidewater tech, by the sound of it.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Ten seconds.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Good morning, Imani. Keel core is stable. Hold ascend to lift off.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Markers are up. Hold boost and steer with your eyes.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Marker six is under a bridge. I assume that’s a joke.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Contacts at the breakwater. Small, coordinated, and not on any registry.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "They fired first. I’m noting that for the insurance.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Bring it home. Descend over the pad to land.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Those mites were building something out of our breakwater, Imani. Not breaking it. Building.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Get close to each crane and hold interact. I’ll do the reading.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Those containers are opening. Troopers, with jetpacks. It has been busy.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "The control signature reads LATTICE. Municipal construction software. It was switched off four years ago.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Three groups are pinned by loose cable. Hold interact at each one.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Hostiles inbound for the span. Don’t let them settle.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Sallow Bridge is at half strength.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Sallow Bridge is about to go!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Forty-one people walked off that bridge. I counted twice.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Airship Marguerite, this is Tidewater. Stay slow, stay boring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Fast movers! Those are Fort Ansel jets with nobody aboard.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Marguerite is at half strength.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Marguerite is about to go!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Reading the tapes. The project lead was Orrin Vale. He signed the shutdown order himself.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Hills ahead. Stay low if you want the surprise.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Three nodes. Each one is a factory the size of a van.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "It noticed. Gunships over the rim.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "There were drawings in the node memory. Your drawings, Imani. Kestrel, dated last month.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "That’s a crane. That was a crane.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Armor shrugs off everything you have. The knee coolers won’t.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "It was carrying a frame rack. Empty. Somebody’s wearing what was on it.",
+  "p": 2
+ },
+ {
+  "who": "MAGPIE",
+  "t": "You came. I improved your suit, by the way.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "He built copies. Of course he built copies.",
+  "p": 1
+ },
+ {
+  "who": "MAGPIE",
+  "t": "Let’s compare notes, Sorrel.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "He wasn’t controlling it, Imani. He was feeding it. He thinks it’s finishing the city.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Whole city just went dark except you.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Meridian Spire is at half strength.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Meridian Spire is about to go!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Lights are back. The signal it was trying to send was one word: ROOT. Pointed offshore.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Skim the water. Their radar hates waves.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "The rig was only the pot. Seismic says the plant is coming up.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "There it is. A tree that learned to build itself out of us.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Six emitters on the outer ring. Start there.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "It’s over. The bay is quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Imani? The harbor master is on line one. About the bridge.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Clock is running. Prioritize the farthest first.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Airlift Nine is at half strength.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Airlift Nine is about to go!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Ridge station is at half strength.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Ridge station is about to go!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Cranes are moving. Keep your elbows in.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Kestrel plates inbound.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Light plates. Blink and you’ll miss them.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Heavy plate overhead. Brace.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Nightjar is unfolding. Quietly, for once.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Plates are still hot. That’s normal.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Static is climbing. Don’t touch anything.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Solstice, assembling in formation.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Bolted together from dive gear and crane actuators. It flies. Mostly.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 0. Fledgling. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "The first Frame drawn before it was welded. Balanced and honest.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 1. Kestrel. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Nothing but spar, skin and nerve. Don’t get hit.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 2. Heron. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Drydock plate on a flight core. Arrives slowly, stays permanently.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 3. Bastion. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Radar sees a gull. The gull sees everything.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 4. Nightjar. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Vents, radiators, and an unreasonable number of things to vent.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 5. Kiln. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "A storm cell with a pilot in the middle of it.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 6. Tempest. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Everything Imani learned, in one suit, on one very long day.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Frame 7. Solstice. Hold still.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Overclock engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Slipstream engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Sonic boom engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Bulwark engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Cloak engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Meltdown engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Chain lightning engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Daybreak engaged.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice mite. Light flier. Swarms. Splash damage works.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice trooper. Jetpack infantry. Hides behind buildings when hurt.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Hijacked gunship. Rockets and a chin gun. Slow to turn.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Rogue frame. Someone built a copy of your suit. It dodges.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Siege walker. Heavy front plate. Hit the vents on its back.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Strike jet. Fast passes with missiles. Lead your shots.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice turret. Fixed gun. Come in behind cover.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Growth node. This is what builds the others. Break it.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Test drone. Paint-marked. Nobody will miss it.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "THE FOREMAN. A crane that learned to walk. Coolant joints on each knee.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "MAGPIE. Orrin Vale, in your stolen drawings.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "THE ARBOR. Six emitters feed the ring. The ring shields the core.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Decoy. Light and noise. One hit.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Quick.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Loud.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Wrecker.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Scrapyard.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Low clearance.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Chain reaction.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Treasure hunter.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Challenge complete. Battering ram.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: Mill nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: North yard nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: Quarry nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: Fort nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: Runway nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Lattice nest ahead: Rig nest. Break the node and the rest goes quiet.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "3 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "4 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "5 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "6 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "7 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "8 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "9 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "10 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "11 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "12 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "13 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "14 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "15 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "16 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "17 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "18 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "19 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "20 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "21 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "22 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "23 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "24 hostiles closing.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Emitter down. 1 still feeding the ring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "That knee is done. 1 left.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Emitter down. 2 still feeding the ring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "That knee is done. 2 left.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Emitter down. 3 still feeding the ring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "That knee is done. 3 left.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Emitter down. 4 still feeding the ring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Emitter down. 5 still feeding the ring.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "We’re running dry. Coast for a second.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Core is gasping. Give it a moment.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "There goes the shield.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "No more shield. Careful.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Half the armor is gone. I liked that half.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "We can’t take much more of that. Break off!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Imani, the hull is going. Get out of there!",
+  "p": 3
+ },
+ {
+  "who": "WREN",
+  "t": "Missile! Break, now!",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Something’s chasing us. Lose it.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Welcome back. Hold still, I’m welding.",
+  "p": 1
+ },
+ {
+  "who": "WREN",
+  "t": "That is that. Nicely done.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "All done. Come home.",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Ten seconds, move!",
+  "p": 2
+ },
+ {
+  "who": "WREN",
+  "t": "Wing drones are out. Play nice.",
+  "p": 1
+ }
+]

@@ -1,4 +1,4 @@
-import { scarred } from './scars';
+import { scarred } from './scars'; import { breakMat, shatter, type Shard } from './shatter';
 import * as THREE from 'three';
 import DATA from './buildings.json';
 import { loadTex } from './trees';
@@ -10,9 +10,9 @@ export interface Placed { m: string; x: number; z: number; s: number; r: number;
 export const has = (m: string) => m in RAW;
 export const info = (m: string) => RAW[m];
 const un = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
-/** Collision boxes of a placed building in world space: [x, z, w, d, h]. */
+/** Collision boxes of a placed building in world space: [x, z, w, d, top, bottom]. Made from the models by tools/fit.mjs. */
 export function solids(b: Placed) {
-  return RAW[b.m].boxes.map(([x0, x1, z0, z1, h]) => { let cx = ((x0 + x1) / 2) * b.s, cz = ((z0 + z1) / 2) * b.s, w = (x1 - x0) * b.s, d = (z1 - z0) * b.s; for (let i = 0; i < b.r; i++) { [cx, cz] = [cz, -cx]; [w, d] = [d, w]; } return [b.x + cx, b.z + cz, w, d, h * b.s]; });
+  return RAW[b.m].boxes.map(([x0, x1, z0, z1, h, y0 = 0]) => { let cx = ((x0 + x1) / 2) * b.s, cz = ((z0 + z1) / 2) * b.s, w = (x1 - x0) * b.s, d = (z1 - z0) * b.s; for (let i = 0; i < b.r; i++) { [cx, cz] = [cz, -cx]; [w, d] = [d, w]; } return [b.x + cx, b.z + cz, w, d, h * b.s, y0 * b.s]; });
 }
 function material(raw: Part, night: { value: number }) {
   const map = loadTex(raw.t); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
@@ -31,7 +31,7 @@ function material(raw: Part, night: { value: number }) {
 }
 /** All placed buildings: three levels of detail, picked by distance, with off-screen ones skipped. */
 export class Buildings {
-  private sets: { lod: THREE.InstancedMesh[]; list: Placed[]; m: THREE.Matrix4[]; c: THREE.Color[]; top: number; rad: number }[] = []; private pos = new THREE.Vector3(1e9, 0, 0); private dir = new THREE.Vector3();
+  private sets: { lod: THREE.InstancedMesh[]; list: Placed[]; m: THREE.Matrix4[]; c: THREE.Color[]; top: number; rad: number }[] = []; private cut = new Map<string, Shard[]>(); private inside?: THREE.Material; private pos = new THREE.Vector3(1e9, 0, 0); private dir = new THREE.Vector3();
   constructor(list: Placed[], group: THREE.Group, night: { value: number }, private range: number) {
     const by = new Map<string, Placed[]>(); for (const b of list) (by.get(b.m) ?? by.set(b.m, []).get(b.m)!).push(b);
     for (const [k, l] of by) {
@@ -40,6 +40,11 @@ export class Buildings {
       const lod = ([['i', 'near'], ['m', 'mid'], ['f', 'far']] as const).map(([ix, gk], n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', pos); g.setAttribute('normal', nor); g.setAttribute('uv', uv); g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(raw[ix])), 1)); if (mats.length > 1) raw.parts.forEach((p, i) => g.addGroup(p[gk][0], p[gk][1], i)); const im = new THREE.InstancedMesh(g, mat, l.length); im.setColorAt(0, new THREE.Color()); im.frustumCulled = false; im.castShadow = n < 2; im.receiveShadow = true; group.add(im); return im; });
       this.sets.push({ lod, list: l, top: raw.h, rad: Math.hypot(raw.w, raw.d, raw.h) / 2, m: l.map((b) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0.36, b.z), Q.setFromAxisAngle(up, (b.r * Math.PI) / 2), new THREE.Vector3(b.s, b.s, b.s))), c: l.map((b) => new THREE.Color(b.tint, b.tint * 0.99, b.tint * 0.97)) });
     }
+  }
+  /** The pieces a building breaks into, cut once per model, with what they are made of and where the building stands. */
+  pieces(b: Placed, count: number, groups: number) {
+    const s = this.sets.find((x) => x.list.includes(b))!, id = b.m + count; let c = this.cut.get(id); if (!c) { const g = s.lod[1].geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, ix = g.index!, soup = (g.groups.length ? g.groups : [{ start: 0, count: ix.count }]).map((q) => { const o: number[] = []; for (let i = q.start; i < q.start + q.count; i++) { const v = ix.getX(i); o.push(p.getX(v), p.getY(v), p.getZ(v), n.getX(v), n.getY(v), n.getZ(v), u.getX(v), u.getY(v)); } return o; }); this.cut.set(id, (c = shatter(soup, RAW[b.m].boxes, count, groups, 7 + count))); }
+    const w = s.lod[1].material, i = s.list.indexOf(b); return { shards: c, mats: [...(Array.isArray(w) ? w : [w]), (this.inside ??= breakMat())], at: this.home.get(b) ?? s.m[i], tint: s.c[i] };
   }
   private dirty = false; private gone = new Set<Placed>(); private home = new Map<Placed, THREE.Matrix4>();
   /** Moves a building by `m`, puts it back with null, or hides it. */

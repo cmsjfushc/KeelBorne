@@ -1,0 +1,44 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { clamp, V } from '../core/math'; import type { Shot } from './combat';
+const Z = V(0, 0, 1), TRAILS = 44, PTS = 22;
+const paint = (g: THREE.BufferGeometry, hex: string) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, c = new THREE.Color(hex), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.deleteAttribute('uv'); return q; };
+/** Tidewater dart: stub body, long nose, a marker band and three swept fins. Points along +Z. */
+function dart() {
+  const X = Math.PI / 2, o = [paint(new THREE.CylinderGeometry(0.15, 0.17, 1.15, 12).rotateX(X), '#d9d6cc'), paint(new THREE.CylinderGeometry(0.02, 0.15, 0.62, 12).rotateX(X).translate(0, 0, 0.88), '#23262a'), paint(new THREE.CylinderGeometry(0.158, 0.158, 0.13, 12).rotateX(X).translate(0, 0, 0.42), '#d8f03a'), paint(new THREE.CylinderGeometry(0.17, 0.11, 0.2, 12, 1, true).rotateX(-X).translate(0, 0, -0.66), '#33373c')];
+  const s = new THREE.Shape([[0.1, -0.55], [0.46, -0.78], [0.46, -0.6], [0.1, 0.05]].map(([x, y]) => new THREE.Vector2(x, y))), f = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }).rotateX(X); for (let i = 0; i < 3; i++) o.push(paint(f.clone().rotateZ((i * Math.PI * 2) / 3), '#2f6f78')); return mergeGeometries(o)!;
+}
+/** Draws every shot in flight: bolts with a white heart, solid missiles, their engine flames and light trails. */
+export class Ordnance {
+  private bolts: THREE.InstancedMesh; private rockets: THREE.InstancedMesh; private flames: THREE.InstancedMesh; private trail: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; private pos = new Float32Array(TRAILS * PTS * 6); private dat = new Float32Array(TRAILS * PTS * 6); private col = new Float32Array(TRAILS * PTS * 6);
+  private slots: { shot: Shot | null; pts: THREE.Vector3[]; k: number; c: THREE.Color; w: number }[] = Array.from({ length: TRAILS }, () => ({ shot: null, pts: [], k: 0, c: new THREE.Color(), w: 0.1 })); private gap = 0;
+  constructor(scene: THREE.Scene) {
+    const glow = (frag: string) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'varying float f,q; varying vec3 c; void main(){ mat4 m=modelViewMatrix*instanceMatrix; vec3 ax=normalize(m[2].xyz); vec4 mv=m*vec4(position,1.); vec3 n=normalize(m[0].xyz/dot(m[0].xyz,m[0].xyz)*normal.x+m[1].xyz/dot(m[1].xyz,m[1].xyz)*normal.y+m[2].xyz/dot(m[2].xyz,m[2].xyz)*normal.z); vec3 v=normalize(-mv.xyz); v=normalize(v-ax*dot(v,ax)*.96); f=max(dot(n,v),0.); q=position.z; c=vec3(1.);\n#ifdef USE_INSTANCING_COLOR\nc=instanceColor;\n#endif\nf*=smoothstep(1.,5.,-mv.z);gl_Position=projectionMatrix*mv; }', fragmentShader: frag });
+    this.bolts = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.5, 1, 4, 12).rotateX(Math.PI / 2), glow('varying float f,q; varying vec3 c; void main(){ float t=smoothstep(-1.,.55,q); gl_FragColor=vec4(c*f*f*f*1.6*t+vec3(1.)*pow(f,9.)*2.4*t*t,f*f*t*.6); }'), 420);
+    this.rockets = new THREE.InstancedMesh(dart(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.38, emissive: 0x2a2620 }), 160);
+    this.flames = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1, 12, 6, true).translate(0, 0.5, 0).rotateX(-Math.PI / 2), glow('varying float f,q; varying vec3 c; void main(){ float t=1.+q; gl_FragColor=vec4(c*f*f*t*2.+vec3(1.)*pow(f,5.)*t*t*t*2.6,f*f*t*.5); }'), 160);
+    for (const m of [this.bolts, this.rockets, this.flames]) { m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(m); }
+    const g = new THREE.BufferGeometry(), idx: number[] = []; for (let r = 0; r < TRAILS; r++) for (let i = 0; i < PTS - 1; i++) { const a = (r * PTS + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); for (const [n, a] of [['position', this.pos], ['dat', this.dat], ['tint', this.col]] as const) g.setAttribute(n, new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage));
+    this.trail = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec3 dat,tint; varying vec3 d,c; varying float z; void main(){ d=dat; c=tint; vec4 mv=modelViewMatrix*vec4(position,1.); z=-mv.z; gl_Position=projectionMatrix*mv; }', fragmentShader: 'varying vec3 d,c; varying float z; void main(){ float e=1.-abs(d.x), a=e*e*d.y*smoothstep(3.,10.,z); gl_FragColor=vec4((c+vec3(1.)*e*e*d.y*.8)*a*1.2,a*.45); }' })); this.trail.frustumCulled = false; this.trail.renderOrder = 4; scene.add(this.trail);
+  }
+  clear() { for (const s of this.slots) { s.shot = null; s.k = 0; s.pts.length = 0; } }
+  /** Racks leave the tube in a loose corkscrew that tightens as they close. Looks only: the hit test flies straight. */
+  private weave(s: Shot, out: THREE.Vector3) { out.copy(s.p); if (s.tag !== 'swarm' && s.tag !== 'seekers') return; const t = s.target, d = t && t !== 'player' ? t.pos.distanceTo(s.p) : 60, a = 0.4 * clamp(s.age * 2.2) * clamp(d / 45), r = V().crossVectors(s.v, Z).normalize(), u = V().crossVectors(r, s.v).normalize(), k = s.age * 8 + (s.seed ?? 0); out.addScaledVector(r, Math.cos(k) * a).addScaledVector(u, Math.sin(k) * a); }
+  update(dt: number, shots: Shot[], cam: THREE.Vector3) {
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Quaternion(), S = V(), P = V(), d = V(), c = new THREE.Color(); let b = 0, r = 0; const live = new Set<Shot>();
+    for (const s of shots) {
+      Q.setFromUnitVectors(Z, d.copy(s.v).normalize()); if (s.kind !== 'missile') { if (b >= 420) continue; /* the head is the hit point; the tail never reaches back past the muzzle */ const bolt = s.kind === 'bolt', L = Math.min(s.w * (s.mine ? 13 : 8), 4.5, Math.max(s.w, s.age * s.v.length() * 0.42)); P.copy(s.p); if (bolt) P.addScaledVector(d, -L); this.bolts.setMatrixAt(b, M.compose(P, Q, bolt ? S.set(s.w * 2.1, s.w * 2.1, L) : S.setScalar(s.w * 3.4))); this.bolts.setColorAt(b++, c.set(s.color).multiplyScalar(s.kind === 'mine' ? 1.2 + Math.sin(s.age * 12) * 0.7 : 1.7)); continue; }
+      if (r >= 160) continue; live.add(s); this.weave(s, P); Q.multiply(R.setFromAxisAngle(Z, s.age * 7)); const k = s.splash > 14 ? 1.75 : s.splash < 7 ? 0.8 : 1; this.rockets.setMatrixAt(r, M.compose(P, Q, S.setScalar(k))); this.rockets.setColorAt(r, c.set(s.mine ? '#ffffff' : '#ff9a90')); const f = clamp(s.age * 6) * (0.85 + 0.15 * Math.sin(s.age * 90)); this.flames.setMatrixAt(r, M.compose(P.addScaledVector(d, -0.7 * k), Q, S.set(0.34 * k, 0.34 * k, 1.9 * k * f + 0.01))); this.flames.setColorAt(r++, c.set(s.color).multiplyScalar(1.6));
+      if (!this.slots.some((q) => q.shot === s)) { const q = this.slots.find((x) => !x.shot && x.k < 0.05); if (q) { q.shot = s; q.pts = [P.clone()]; q.k = 1; q.c.set(s.color); q.w = 0.16 * k; } }
+    }
+    this.bolts.count = b; this.rockets.count = this.flames.count = r; for (const m of [this.bolts, this.rockets, this.flames]) { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; } this.ribbons(dt, live, cam);
+  }
+  private ribbons(dt: number, live: Set<Shot>, cam: THREE.Vector3) {
+    this.gap += dt; const add = this.gap > 0.018; if (add) this.gap = 0; const a = V(), e = V(), side = V(); let any = false;
+    this.slots.forEach((q, r) => {
+      if (q.shot && !live.has(q.shot)) q.shot = null; if (q.shot) { const p = V(); this.weave(q.shot, p); if (add) { q.pts.unshift(p); if (q.pts.length > PTS) q.pts.pop(); } else q.pts[0]?.copy(p); } else if (q.k > 0) q.k = Math.max(0, q.k - dt * 3.2); if (q.k > 0.03) any = true; const h = q.pts;
+      for (let i = 0; i < PTS; i++) { const o = (r * PTS + i) * 6, p = h[Math.min(i, h.length - 1)]; if (!p || q.k < 0.03) { this.dat.fill(0, o, o + 6); this.pos.fill(0, o, o + 6); continue; } a.copy(h[Math.max(0, Math.min(i, h.length - 1) - 1)]).sub(h[Math.min(i + 1, h.length - 1)]); e.copy(cam).sub(p); side.crossVectors(a, e); if (side.lengthSq() < 1e-8) side.set(0, 0, 0); else side.normalize(); const t = i / (PTS - 1), w = q.w * (1 + t * 1.6), f = i >= h.length - 1 ? 0 : q.k * (1 - t) ** 1.6; for (const [j, z] of [[0, 1], [3, -1]]) { this.pos[o + j] = p.x + side.x * w * z; this.pos[o + j + 1] = p.y + side.y * w * z; this.pos[o + j + 2] = p.z + side.z * w * z; this.dat[o + j] = z; this.dat[o + j + 1] = f; this.col[o + j] = q.c.r; this.col[o + j + 1] = q.c.g; this.col[o + j + 2] = q.c.b; } }
+    });
+    this.trail.visible = any; for (const n of ['position', 'dat', 'tint']) this.trail.geometry.attributes[n].needsUpdate = true;
+  }
+}

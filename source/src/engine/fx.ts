@@ -26,7 +26,9 @@ class Particles {
     this.lo = Infinity; this.hi = -1; this.wrapped = false;
   }
 }
-interface Beam { m: THREE.Mesh; life: number; max: number; w: number }
+interface Beam { m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; life: number; max: number; w: number }
+/** A bright heart, a soft sheath, and strands of light twisting down its length. Narrow at the muzzle so the suit stays in view. */
+const BEAM = { v: 'uniform float w,len; varying float f,z,an; void main(){ float tp=mix(.3,1.,smoothstep(0.,3.5,position.z*len)); vec4 mv=modelViewMatrix*vec4(position.xy*tp,position.z,1.); vec3 ax=normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz),n=normalize((modelViewMatrix*vec4(position.xy,0.,0.)).xyz),v=normalize(-mv.xyz); v=normalize(v-ax*dot(v,ax)); f=max(dot(n,v),0.); z=position.z*len; an=atan(position.y,position.x); gl_Position=projectionMatrix*mv; }', f: 'uniform float t,op,w; uniform vec3 col; varying float f,z,an; void main(){ float k=1.1/max(w,.12); float s=pow(max(sin(an*2.+z*k*.7-t*26.),0.),6.)+pow(max(sin(-an*3.+z*k*.45-t*19.),0.),8.)*.7; float p=.82+.18*sin(z*k*1.7-t*60.); float h=pow(f,9.)*p; vec3 c=col*(f*f*.8*p+s*f*1.1+pow(f,4.)*.9)+vec3(1.)*h*2.2; /* covers a little of what is behind, so the color holds against a bright sky */ gl_FragColor=vec4(c*op,clamp(f*f*.6+s*f*.4+h,0.,.85)*op); }' };
 interface Ring { m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; t: number; life: number; r: number; col: THREE.Color }
 interface Chunk { p: THREE.Vector3; v: THREE.Vector3; q: THREE.Euler; w: THREE.Vector3; s: number; life: number }
 export class FX {
@@ -35,8 +37,8 @@ export class FX {
   constructor(public scene: THREE.Scene, q: number) {
     this.budget = q; this.add = new Particles(Math.round(9000 * q), true, this.time, this.px); this.smoke = new Particles(Math.round(2600 * q), false, this.time, this.px); scene.add(this.add.mesh, this.smoke.mesh);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa55, 0, 140, 1.6); scene.add(l); this.lights.push({ l, k: 0 }); }
-    const bg = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
-    for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; m.frustumCulled = false; scene.add(m); this.beams.push({ m, life: 0, max: 1, w: 1 }); }
+    const bg = new THREE.CylinderGeometry(1, 1, 1, 14, 12, true).translate(0, 0.5, 0).rotateX(Math.PI / 2);
+    for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, uniforms: { t: this.time, op: { value: 1 }, w: { value: 1 }, len: { value: 1 }, col: { value: new THREE.Color() } }, vertexShader: BEAM.v, fragmentShader: BEAM.f })); m.visible = false; m.frustumCulled = false; scene.add(m); this.beams.push({ m, life: 0, max: 1, w: 1 }); }
     const rg = new THREE.RingGeometry(0.82, 1, 48);
     for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; scene.add(m); this.rings.push({ m, t: 1, life: 1, r: 1, col: new THREE.Color() }); }
     this.debris = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.6, metalness: 0.7 }), 160); this.debris.count = 0; this.debris.frustumCulled = false; scene.add(this.debris);
@@ -51,7 +53,7 @@ export class FX {
   flash(p: THREE.Vector3, color: THREE.ColorRepresentation, power: number) { const s = this.lights.reduce((a, b) => (a.k < b.k ? a : b)); s.l.position.copy(p); s.l.color.set(color); s.k = power; }
   ring(p: THREE.Vector3, r: number, color: THREE.ColorRepresentation, life = 0.5, normal?: THREE.Vector3) { const o = this.rings.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); o.t = 0; o.life = life; o.r = r; o.col.set(color); o.m.position.copy(p); o.m.visible = true; if (normal) o.m.quaternion.setFromUnitVectors(V(0, 0, 1), normal); else o.m.rotation.set(-Math.PI / 2, 0, 0); }
   beam(a: THREE.Vector3, b: THREE.Vector3, color: THREE.ColorRepresentation, w: number, life = 0.05) {
-    for (const [k, c] of [[1, color], [0.4, '#ffffff']] as const) { const o = this.beams.find((x) => x.life <= 0); if (!o) return; const m = o.m, mt = m.material as THREE.MeshBasicMaterial; m.position.copy(a); m.lookAt(b); m.scale.set(w * k, w * k, a.distanceTo(b)); mt.color.set(c).multiplyScalar(k === 1 ? 1.6 : 2.5); m.visible = true; o.life = o.max = life; o.w = w * k; }
+    const o = this.beams.find((x) => x.life <= 0); if (!o) return; const m = o.m, L = a.distanceTo(b), u = m.material.uniforms; m.position.copy(a); m.lookAt(b); o.w = w * 1.9; m.scale.set(o.w, o.w, L); u.col.value.set(color).multiplyScalar(1.5); u.len.value = L; u.w.value = o.w; u.op.value = 1; m.visible = true; o.life = o.max = life;
   }
   bolt(a: THREE.Vector3, b: THREE.Vector3, color: THREE.ColorRepresentation, w = 0.12) { const n = 6; let p = a.clone(); for (let i = 1; i <= n; i++) { const q = a.clone().lerp(b, i / n); if (i < n) q.add(V(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(a.distanceTo(b) * 0.06)); this.beam(p, q, color, w, 0.16); p = q; } }
   explode(p: THREE.Vector3, r: number, color: THREE.ColorRepresentation = '#ff9a3c', chunks = true) {
@@ -64,7 +66,7 @@ export class FX {
   update(dt: number) {
     this.time.value += dt; this.add.flush(); this.smoke.flush();
     for (const s of this.lights) { s.k *= Math.exp(-dt * 9); if (s.k < 1) s.k = 0; s.l.intensity = s.k; }
-    for (const b of this.beams) if (b.life > 0) { b.life -= dt; if (b.life <= 0) b.m.visible = false; else { const k = b.life / b.max; b.m.scale.x = b.m.scale.y = b.w * (0.4 + 0.6 * k); (b.m.material as THREE.MeshBasicMaterial).opacity = k; } }
+    for (const b of this.beams) if (b.life > 0) { b.life -= dt; if (b.life <= 0) b.m.visible = false; else { const k = b.life / b.max; b.m.scale.x = b.m.scale.y = b.w * (0.4 + 0.6 * k); b.m.material.uniforms.op.value = k; } }
     for (const o of this.rings) if (o.m.visible) { o.t += dt; const k = o.t / o.life; if (k >= 1) o.m.visible = false; else { o.m.scale.setScalar(o.r * (1 - (1 - k) ** 3)); o.m.material.color.copy(o.col).multiplyScalar((1 - k) ** 2 * 1.6); } }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(); let n = 0;
     this.chunks = this.chunks.filter((c) => (c.life -= dt) > 0);

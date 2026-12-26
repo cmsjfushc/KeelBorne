@@ -6,7 +6,7 @@ A free 3D open-world flying game that runs in your browser. Build your own power
 
 ![Flying over Port Meridian](cover.jpg)
 
-Best on a computer with a graphics card, with a keyboard and mouse. Touch controls are included. Progress is saved in your browser.
+For computers with a graphics card, a keyboard and a mouse. It does not run on phones. Progress is saved in your browser.
 
 ## Updating the site
 

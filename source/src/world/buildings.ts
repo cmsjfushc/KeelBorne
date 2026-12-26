@@ -1,4 +1,4 @@
-import { scarred } from './scars'; import { breakMat, shatter, type Shard } from './shatter';
+import { handheld } from '../core/save'; import { scarred } from './scars'; import { breakMat, shatter, type Shard, type Soup } from './shatter';
 import * as THREE from 'three';
 import DATA from './buildings.json';
 import { loadTex } from './trees';
@@ -46,6 +46,9 @@ export class Buildings {
     const s = this.sets.find((x) => x.list.includes(b))!, id = b.m + count; let c = this.cut.get(id); if (!c) { const g = s.lod[1].geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, ix = g.index!, soup = (g.groups.length ? g.groups : [{ start: 0, count: ix.count }]).map((q) => { const o: number[] = []; for (let i = q.start; i < q.start + q.count; i++) { const v = ix.getX(i); o.push(p.getX(v), p.getY(v), p.getZ(v), n.getX(v), n.getY(v), n.getZ(v), u.getX(v), u.getY(v)); } return o; }); this.cut.set(id, (c = shatter(soup, RAW[b.m].boxes, count, groups, 7 + count))); }
     const w = s.lod[1].material, i = s.list.indexOf(b); return { shards: c, mats: [...(Array.isArray(w) ? w : [w]), (this.inside ??= breakMat())], at: this.home.get(b) ?? s.m[i], tint: s.c[i] };
   }
+  private whole = new Map<string, Soup>();
+  /** Triangles of a building (fewer on phones) for cutting into, with what they are made of. */
+  model(b: Placed) { const s = this.sets.find((x) => x.list.includes(b))!, L = s.lod[handheld ? 1 : 0], w = L.material, i = s.list.indexOf(b); let c = this.whole.get(b.m); if (!c) { const g = L.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, ix = g.index!; c = (g.groups.length ? g.groups : [{ start: 0, count: ix.count }]).map((q) => { const o: number[] = []; for (let k = q.start; k < q.start + q.count; k++) { const v = ix.getX(k); o.push(p.getX(v), p.getY(v), p.getZ(v), n.getX(v), n.getY(v), n.getZ(v), u.getX(v), u.getY(v)); } return o; }); c.push([]); this.whole.set(b.m, c); } return { soup: c, boxes: RAW[b.m].boxes, mats: [...(Array.isArray(w) ? w : [w]), (this.inside ??= breakMat())], at: this.home.get(b) ?? s.m[i], tint: s.c[i] }; }
   private dirty = false; private gone = new Set<Placed>(); private home = new Map<Placed, THREE.Matrix4>();
   /** Moves a building by `m`, puts it back with null, or hides it. */
   shift(b: Placed, m: THREE.Matrix4 | null, gone: boolean) { this.dirty = true; if (gone) this.gone.add(b); else this.gone.delete(b); const s = this.sets.find((x) => x.list.includes(b)); if (!s) return; const i = s.list.indexOf(b); let h = this.home.get(b); if (!h) this.home.set(b, (h = s.m[i].clone())); s.m[i].copy(h); if (m) s.m[i].premultiply(m); }

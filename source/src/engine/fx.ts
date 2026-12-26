@@ -30,7 +30,8 @@ interface Beam { m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; life
 /** A bright heart, a soft sheath, and strands of light twisting down its length. Narrow at the muzzle so the suit stays in view. */
 const BEAM = { v: 'uniform float w,len; varying float f,z,an; void main(){ float tp=mix(.3,1.,smoothstep(0.,3.5,position.z*len)); vec4 mv=modelViewMatrix*vec4(position.xy*tp,position.z,1.); vec3 ax=normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz),n=normalize((modelViewMatrix*vec4(position.xy,0.,0.)).xyz),v=normalize(-mv.xyz); v=normalize(v-ax*dot(v,ax)); f=max(dot(n,v),0.); z=position.z*len; an=atan(position.y,position.x); gl_Position=projectionMatrix*mv; }', f: 'uniform float t,op,w; uniform vec3 col; varying float f,z,an; void main(){ float k=1.1/max(w,.12); float s=pow(max(sin(an*2.+z*k*.7-t*26.),0.),6.)+pow(max(sin(-an*3.+z*k*.45-t*19.),0.),8.)*.7; float p=.82+.18*sin(z*k*1.7-t*60.); float h=pow(f,9.)*p; vec3 c=col*(f*f*.8*p+s*f*1.1+pow(f,4.)*.9)+vec3(1.)*h*2.2; /* covers a little of what is behind, so the color holds against a bright sky */ gl_FragColor=vec4(c*op,clamp(f*f*.6+s*f*.4+h,0.,.85)*op); }' };
 interface Ring { m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; t: number; life: number; r: number; col: THREE.Color }
-interface Chunk { p: THREE.Vector3; v: THREE.Vector3; q: THREE.Euler; w: THREE.Vector3; s: number; life: number }
+const SOOT = new THREE.Color(0x3a3d40);
+interface Chunk { p: THREE.Vector3; v: THREE.Vector3; q: THREE.Euler; w: THREE.Vector3; s: number; life: number; c?: THREE.Color; /** Height it comes to rest at. */ y?: number }
 export class FX {
   time = { value: 0 }; px = { value: 700 }; private add: Particles; private smoke: Particles; private lights: { l: THREE.PointLight; k: number }[] = []; private beams: Beam[] = []; private rings: Ring[] = [];
   private chunks: Chunk[] = []; private debris: THREE.InstancedMesh; shake = 0; private col = new THREE.Color(); private budget = 1;
@@ -41,7 +42,7 @@ export class FX {
     for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(bg, new THREE.ShaderMaterial({ transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, uniforms: { t: this.time, op: { value: 1 }, w: { value: 1 }, len: { value: 1 }, col: { value: new THREE.Color() } }, vertexShader: BEAM.v, fragmentShader: BEAM.f })); m.visible = false; m.frustumCulled = false; scene.add(m); this.beams.push({ m, life: 0, max: 1, w: 1 }); }
     const rg = new THREE.RingGeometry(0.82, 1, 48);
     for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; scene.add(m); this.rings.push({ m, t: 1, life: 1, r: 1, col: new THREE.Color() }); }
-    this.debris = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.6, metalness: 0.7 }), 160); this.debris.count = 0; this.debris.frustumCulled = false; scene.add(this.debris);
+    this.debris = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.8, 0), new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.2 }), 260); this.debris.setColorAt(0, new THREE.Color()); this.debris.count = 0; this.debris.frustumCulled = false; scene.add(this.debris);
   }
   spark(p: THREE.Vector3, v: THREE.Vector3, color: THREE.ColorRepresentation, life: number, s0: number, s1 = 0, drag = 1.5) { const c = this.col.set(color); this.add.emit(this.time.value, p.x, p.y, p.z, v.x, v.y, v.z, drag, c.r, c.g, c.b, life, s0, s1); }
   puff(p: THREE.Vector3, v: THREE.Vector3, color: THREE.ColorRepresentation, life: number, s0: number, s1: number, drag = 1.5) { const c = this.col.set(color); this.smoke.emit(this.time.value, p.x, p.y, p.z, v.x, v.y, v.z, drag, c.r, c.g, c.b, life, s0, s1); }
@@ -70,9 +71,11 @@ export class FX {
     for (const o of this.rings) if (o.m.visible) { o.t += dt; const k = o.t / o.life; if (k >= 1) o.m.visible = false; else { o.m.scale.setScalar(o.r * (1 - (1 - k) ** 3)); o.m.material.color.copy(o.col).multiplyScalar((1 - k) ** 2 * 1.6); } }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(); let n = 0;
     this.chunks = this.chunks.filter((c) => (c.life -= dt) > 0);
-    for (const c of this.chunks) { c.v.y -= 22 * dt; c.p.addScaledVector(c.v, dt); c.q.x += c.w.x * dt; c.q.y += c.w.y * dt; this.debris.setMatrixAt(n++, M.compose(c.p, Q.setFromEuler(c.q), S.setScalar(c.s * Math.min(1, c.life * 2)))); if (Math.random() < 0.2) this.puff(c.p, S.set(0, 0, 0), '#3a3633', 0.7, 0.3, 1); }
-    this.debris.count = n; this.debris.instanceMatrix.needsUpdate = true;
+    for (const c of this.chunks) { c.v.y -= 22 * dt; c.p.addScaledVector(c.v, dt); if (c.y !== undefined && c.p.y < c.y) { c.p.y = c.y; c.v.y *= -0.28; c.v.x *= 0.6; c.v.z *= 0.6; c.w.multiplyScalar(0.5); } this.debris.setColorAt(n, c.c ?? SOOT); c.q.x += c.w.x * dt; c.q.y += c.w.y * dt; this.debris.setMatrixAt(n++, M.compose(c.p, Q.setFromEuler(c.q), S.set(1, 0.45, 0.75).multiplyScalar(c.s * Math.min(1, c.life * 2)))); if (Math.random() < (c.c ? 0.02 : 0.2)) this.puff(c.p, S.set(0, 0, 0), '#3a3633', 0.7, 0.3, 1); }
+    this.debris.count = n; this.debris.instanceMatrix.needsUpdate = true; if (n) this.debris.instanceColor!.needsUpdate = true;
   }
+  /** Broken pieces of whatever was hit, thrown out along `n`, that land and lie there. */
+  rubble(p: THREE.Vector3, n: THREE.Vector3, count: number, speed: number, size: number, tint: string[], floor: number) { count = Math.ceil(count * this.budget); for (let i = 0; i < count && this.chunks.length < 260; i++) { const v = V().randomDirection(); if (v.dot(n) < 0) v.addScaledVector(n, -2 * v.dot(n)); v.multiplyScalar(speed * rand(0.3, 1)).addScaledVector(n, speed * 0.35); const s = size * rand(0.35, 1.25); this.chunks.push({ p: V().copy(p).addScaledVector(v, 0.03), v, q: new THREE.Euler(rand(0, 6), rand(0, 6), 0), w: V(rand(-9, 9), rand(-9, 9), 0), s, life: rand(4, 9), c: new THREE.Color(pick(tint)), y: floor + s * 0.3 }); } }
   /** Additive points composite unevenly over the lab, so the lab hides them. */
   clear() { for (const b of this.beams) { b.life = 0; b.m.visible = false; } this.chunks = []; }
 }

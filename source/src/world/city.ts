@@ -9,10 +9,10 @@ import PAVING from './tex/concrete_pavement.webp';
 import WALL from './tex/concrete_wall_008.webp';
 import type { Stuff } from '../engine/impact'; import { healScars, scarred } from './scars'; import { Collapse, type Frame } from './collapse';
 import { cellOf, HALF, isLand, N, P, POI, terrain, zoneAt } from './map';
-export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m?: Stuff; /** The building it belongs to, if that can fall. */ own?: Frame }
+export interface Box { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; m?: Stuff; /** The building it belongs to, if that can fall. */ own?: Frame; /** Last ray that looked at it. */ tag?: number }
 type Shape = 'box' | 'round' | 'taper' | 'hex' | 'wedge';
 interface Inst { s: Shape; x: number; y: number; z: number; w: number; h: number; d: number; r: number; col: THREE.Color; seed: number; style: number }
-const HC = 100; // collision hash cell
+const HC = 50; // collision hash cell
 const strip = (g: THREE.BufferGeometry) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal') q.deleteAttribute(k); return q; };
 const SHAPES: Record<Shape, () => THREE.BufferGeometry> = {
   box: () => strip(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), round: () => strip(new THREE.CylinderGeometry(0.5, 0.5, 1, 28).translate(0, 0.5, 0)), hex: () => strip(new THREE.CylinderGeometry(0.54, 0.54, 1, 8).rotateY(Math.PI / 8).translate(0, 0.5, 0)),
@@ -93,13 +93,18 @@ export class City {
     }
     const g = p.z < -2050 ? terrain(p.x, p.z) : isLand(cellOf(p.x), cellOf(p.z)) ? 0 : -3; if (p.y < g + r) { p.y = g + r; if (p.z < -2100) out.add(V(terrain(p.x - 3, p.z) - terrain(p.x + 3, p.z), 6, terrain(p.x, p.z - 3) - terrain(p.x, p.z + 3)).normalize()); else out.y += 1; hit = true; } if (hit) out.normalize(); return hit;
   }
-  /** Distance to the first surface along a ray, or `max`. */
+  private rays = 0;
+  /** Distance to the first surface along a ray, or `max`. Falling pieces count. */
   ray(o: THREE.Vector3, d: THREE.Vector3, max: number): number {
     let best = max; if (d.y < -1e-4 && o.z > -2050) { const t = -o.y / d.y; if (t > 0 && t < best) best = t; }
-    const step = HC * 0.5, seen = new Set<Box>(); for (let s = 0; s <= best + step; s += step) { const x = o.x + d.x * s, z = o.z + d.z * s; if (z < -2050 && o.y + d.y * s < terrain(x, z)) { let a = Math.max(0, s - step), b = s; for (let q = 0; q < 7; q++) { const m = (a + b) / 2, mz = o.z + d.z * m; if (o.y + d.y * m < (mz < -2050 ? terrain(o.x + d.x * m, mz) : 0)) b = m; else a = m; } best = Math.min(best, a); break; } for (const b of this.cell(x, z)) { if (seen.has(b)) continue; seen.add(b); const t = slab(o, d, b); if (t < best) best = t; } } return best;
+    if (o.z < -2050 || o.z + d.z * best < -2050) for (let s = 0; s <= best + 50; s += 50) { const x = o.x + d.x * s, z = o.z + d.z * s; if (z < -2050 && o.y + d.y * s < terrain(x, z)) { let a = Math.max(0, s - 50), b = s; for (let q = 0; q < 7; q++) { const m = (a + b) / 2, mz = o.z + d.z * m; if (o.y + d.y * m < (mz < -2050 ? terrain(o.x + d.x * m, mz) : 0)) b = m; else a = m; } best = Math.min(best, a); break; } }
+    // every cell the ray passes through, in order, so no corner is skipped
+    const tag = ++this.rays, sx = d.x > 0 ? 1 : -1, sz = d.z > 0 ? 1 : -1, ex = Math.abs(d.x) > 1e-9 ? HC / Math.abs(d.x) : Infinity, ez = Math.abs(d.z) > 1e-9 ? HC / Math.abs(d.z) : Infinity; let i = Math.floor(o.x / HC), j = Math.floor(o.z / HC), tx = ex === Infinity ? Infinity : ((sx > 0 ? i + 1 : i) * HC - o.x) / d.x, tz = ez === Infinity ? Infinity : ((sz > 0 ? j + 1 : j) * HC - o.z) / d.z;
+    for (let at = 0; at <= best; ) { const l = this.hash.get((i + 500) * 1000 + j + 500); if (l) for (const b of l) { if (b.tag === tag) continue; b.tag = tag; const t = slab(o, d, b); if (t < best) best = t; } if (tx < tz) { at = tx; tx += ex; i += sx; } else { at = tz; tz += ez; j += sz; } if (at === Infinity) break; }
+    return this.falls ? this.falls.ray(o, d, best) : best;
   }
   clear(a: THREE.Vector3, b: THREE.Vector3) { const d = b.clone().sub(a), l = d.length(); return l < 0.1 || this.ray(a, d.divideScalar(l), l) >= l - 0.5; }
-  nearestBuilding(p: THREE.Vector3, minH = 25, r = 260): Box | null { let best: Box | null = null, bd = r; const seen = new Set<Frame>(); for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const q of this.cell(p.x + i * HC, p.z + j * HC)) { const f = q.own; if (f && (f.state || seen.has(f))) continue; if (f) seen.add(f); const b: Box = f ? f.hull : q; if (b.y1 < p.y + 5 || b.y1 - b.y0 < minH) continue; const d = Math.hypot((b.x0 + b.x1) / 2 - p.x, (b.z0 + b.z1) / 2 - p.z); if (d < bd) { bd = d; best = b; } } return best; }
+  nearestBuilding(p: THREE.Vector3, minH = 25, r = 260): Box | null { let best: Box | null = null, bd = r; const seen = new Set<Frame>(); const K = Math.ceil(r / HC); for (let i = -K; i <= K; i++) for (let j = -K; j <= K; j++) for (const q of this.cell(p.x + i * HC, p.z + j * HC)) { const f = q.own; if (f && (f.state || seen.has(f))) continue; if (f) seen.add(f); const b: Box = f ? f.hull : q; if (b.y1 < p.y + 5 || b.y1 - b.y0 < minH) continue; const d = Math.hypot((b.x0 + b.x1) / 2 - p.x, (b.z0 + b.z1) / 2 - p.z); if (d < bd) { bd = d; best = b; } } return best; }
   // ── construction ─────────────────────────────────────────────
   private put(s: Shape, x: number, y: number, z: number, w: number, h: number, d: number, col: THREE.ColorRepresentation, style: number, solid = true, r = 0) { this.insts.push({ s, x, y, z, w, h, d, r, col: new THREE.Color(col), seed: this.rnd(), style }); if (solid) this.shape(s, x, y, z, w, h, d); }
   /** Solid boxes that follow a shape: strips across a round one, steps up a sloped one. */

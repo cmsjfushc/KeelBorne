@@ -34,7 +34,7 @@ const SOOT = new THREE.Color(0x3a3d40);
 interface Chunk { p: THREE.Vector3; v: THREE.Vector3; q: THREE.Euler; w: THREE.Vector3; s: number; life: number; c?: THREE.Color; /** Height it comes to rest at. */ y?: number }
 export class FX {
   time = { value: 0 }; px = { value: 700 }; private add: Particles; private smoke: Particles; private lights: { l: THREE.PointLight; k: number }[] = []; private beams: Beam[] = []; private rings: Ring[] = [];
-  private chunks: Chunk[] = []; private debris: THREE.InstancedMesh; shake = 0; private col = new THREE.Color(); private budget = 1;
+  private chunks: Chunk[] = []; private debris: THREE.InstancedMesh; shake = 0; /** Share of heavy dust to draw; drops while the game runs slowly. */ ease = 1; private col = new THREE.Color(); private budget = 1;
   constructor(public scene: THREE.Scene, q: number) {
     this.budget = q; this.add = new Particles(Math.round(9000 * q), true, this.time, this.px); this.smoke = new Particles(Math.round(4600 * q), false, this.time, this.px); scene.add(this.add.mesh, this.smoke.mesh);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffaa55, 0, 140, 1.6); scene.add(l); this.lights.push({ l, k: 0 }); }

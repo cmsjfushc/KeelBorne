@@ -13,7 +13,7 @@ An original open-world armored-flight game for the browser. Three.js, React, Typ
 - Buildings by [spicybamer](https://sketchfab.com/spicybamer), CC BY 4.0: [industrial building](https://sketchfab.com/3d-models/770acf6b0da74af397f748d95141f8be)
   Changed: resized, reduced versions added for distance, textures recompressed, windows light up at night.
 - Close-up vehicles: Car Kit by [Kenney](https://kenney.nl), CC0.
-- Asphalt, paving and concrete textures: [Poly Haven](https://polyhaven.com), CC0.
+- Asphalt, paving, concrete and rock textures: [Poly Haven](https://polyhaven.com), CC0.
 
 
     npm install
@@ -21,7 +21,7 @@ An original open-world armored-flight game for the browser. Three.js, React, Typ
     npm run build                     # dist/
     npx vite build --mode single      # dist-single/index.html, one self-contained file
 
-Tests need Playwright and a running dev server: `npm test` (menus, workshop, saving), `node tests/bot.mjs m1 m2` (plays missions), `node tests/gates.mjs` (gate and cache placement), `node tests/phone.mjs` (plays on emulated phones with real touches).
+Tests need Playwright and a running dev server: `npm test` (menus, workshop, saving), `node tests/bot.mjs m1 m2` (plays missions), `node tests/gates.mjs` (gate and cache placement), `node tests/phone.mjs` (phones get a "use a computer" note).
 
 - `src/engine` renderer, flight, camera, audio, workshop scene
 - `src/world` city and terrain

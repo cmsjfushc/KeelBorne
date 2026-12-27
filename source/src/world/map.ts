@@ -1,4 +1,4 @@
-import { clamp, fbm2, smooth } from '../core/math';
+import { clamp } from '../core/math'; import { relief } from './relief';
 export const P = 150, N = 16, HALF = N * P; // cell pitch; the city spans -N..N-1 cells on each axis
 export type Zone = 'water' | 'downtown' | 'mid' | 'homes' | 'industry' | 'base' | 'airport' | 'park' | 'port' | 'hills';
 export const POI = {
@@ -21,11 +21,6 @@ export function zoneAt(cx: number, cz: number): Zone {
   const d = Math.hypot(x + 350, z + 80); if (d < 760) return 'downtown'; if (d < 1250 || (x > 750 && x < 1500 && z < 200 && z > -900)) return 'mid'; return 'homes';
 }
 export const isLand = (cx: number, cz: number) => zoneAt(cx, cz) !== 'water';
-/** Hill terrain north of the city. Zero inside the city grid. */
-export function terrain(x: number, z: number) {
-  const n = smooth(-2080, -2700, z) ; if (n <= 0) return 0;
-  let h = (fbm2(x * 0.0016 + 9, z * 0.0016, 5) * 520 + 40) * n; const edge = smooth(2600, 1900, Math.abs(x)); h = h * edge - (1 - edge) * 30;
-  const q = Math.hypot(x - POI.quarry[0], z - POI.quarry[1]); h = h * smooth(170, 420, q) + 30 * (1 - smooth(170, 420, q)); if (q > 230 && q < 430) h += 50 * Math.sin(((q - 230) / 200) * Math.PI);
-  const r = Math.hypot(x - POI.ridge[0], z - POI.ridge[1]); return h * smooth(70, 190, r) + 210 * (1 - smooth(70, 190, r));
-}
+/** Mountains north of the city. Zero inside the city grid. */
+export const terrain = (x: number, z: number) => (z >= -2080 ? 0 : relief(x, z));
 export const clampWorld = (v: number) => clamp(v, -4300, 4300);

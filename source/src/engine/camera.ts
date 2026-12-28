@@ -3,7 +3,7 @@ import { clamp, damp, lerp, rand, UP, V } from '../core/math'; import { input } 
 /** Third-person chase camera with speed FOV, banking, collision, shake and a cinematic mode. */
 export class CameraRig {
   private dist = 6; private off = V(1, 0.7, 0); private sh = 0; private roll = 0; private fov = 65; private lag = V(); cinematic = false; private cinP = V(); private cinT = 0; private last = V(); pan = new THREE.Vector2(); private py = 0; private pp = 0; private bars = 0; private len = 6; private kickK = 0; private slamW = 0; private swing = 0; private q = V(); t = 0;
-  constructor(private cam: THREE.PerspectiveCamera) {}
+  constructor(readonly cam: THREE.PerspectiveCamera) {}
   shake(v: number) { this.sh = Math.min(1.4, this.sh + v * profile.settings.shake); }
   /** A short shove back and wide, for launches and impacts. */
   punch(v: number) { this.kickK = Math.max(this.kickK, v * profile.settings.shake); }

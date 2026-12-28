@@ -1,10 +1,10 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { CLOTHS, person, type Look, type Person } from './human';
 import { FAM, SLOTS, type Slot } from '../data/frames';
 import { WSLOTS, type WeaponId, type WSlot } from '../data/weapons';
 import type { Loadout } from '../core/save';
 import { damp, lerp, V } from '../core/math';
 import { box, cyl, Kit, blade, tor, type Kind } from './shapes';
-import { GEN, HARDWARE, lookOf, pilot, undersuit } from './parts';
+import { GEN, HARDWARE, lookOf, pilot } from './parts';
 import { darkMat, steelMat, flameMat, flareMat, glowMat, paint } from './materials';
 export type Joint = 'hips' | 'spine' | 'neck' | 'head' | 'shoulderL' | 'shoulderR' | 'pauldronL' | 'pauldronR' | 'elbowL' | 'elbowR' | 'wristL' | 'wristR' | 'hipL' | 'hipR' | 'kneeL' | 'kneeR' | 'ankleL' | 'ankleR' | 'vaneL' | 'vaneR';
 export type Pose = Partial<Record<Joint, [number, number, number]>>;
@@ -48,16 +48,20 @@ export class Suit {
   private flames: { m: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; hand: boolean; core: boolean }[] = []; private flares: { s: THREE.Sprite; hand: boolean }[] = []; private glow!: THREE.MeshBasicMaterial; private eye!: THREE.MeshBasicMaterial; private dark = darkMat(); private steel = steelMat(); private mats: THREE.Material[] = []; private key = '';
   /** False while the suit-up sequencer has the plates apart. */ whole = true; tall = 1; glowColor = new THREE.Color(); light = new THREE.PointLight(0xffffff, 0, 14, 1.8); cloak = 0; sig = '';
   constructor(public shadows = true) { for (const n of JOINTS) { this.j[n] = new THREE.Group(); this.j[n].name = n; } const J = this.j; this.root.add(J.hips); J.hips.add(J.spine, J.hipL, J.hipR); J.spine.add(J.neck, J.shoulderL, J.shoulderR, J.pauldronL, J.pauldronR, J.vaneL, J.vaneR, this.light); J.neck.add(J.head); for (const s of ['L', 'R'] as const) { J[`shoulder${s}`].add(J[`elbow${s}`]); J[`elbow${s}`].add(J[`wrist${s}`]); J[`hip${s}`].add(J[`knee${s}`]); J[`knee${s}`].add(J[`ankle${s}`]); } }
+  private who: Person | null = null; /** The person inside; none for machines wearing armor. */ look: Look | null = null;
+  /** Shows the pilot (true) or just the armor over the flight suit. */
+  undress(on: boolean) { for (const p of this.pieces) if (p.slot === 'pilot') p.mesh.visible = on; if (this.who) this.who.slim.value = on ? 0 : 0.012; }
   build(l: Loadout) {
-    const key = Suit.keyOf(l); if (key === this.key) return; this.key = key;
-    this.pieces.forEach((p) => { p.mesh.removeFromParent(); p.mesh.geometry.dispose(); }); this.mats.forEach((m) => m.dispose()); this.flames.forEach((f) => { f.m.removeFromParent(); f.m.material.dispose(); }); this.flares.forEach((f) => { f.s.removeFromParent(); f.s.material.dispose(); }); this.pieces = []; this.mats = []; this.flames = []; this.flares = [];
+    const key = Suit.keyOf(l) + JSON.stringify(this.look); if (key === this.key) return; this.key = key;
+    this.who?.dispose(); this.pieces.forEach((p) => { p.mesh.removeFromParent(); if (!p.mesh.geometry.userData.shared) p.mesh.geometry.dispose(); }); this.mats.forEach((m) => m.dispose()); this.flames.forEach((f) => { f.m.removeFromParent(); f.m.material.dispose(); }); this.flares.forEach((f) => { f.s.removeFromParent(); f.s.material.dispose(); }); this.pieces = []; this.mats = []; this.flames = []; this.flares = [];
     Object.values(this.emit).forEach((e) => e.removeFromParent()); this.emit = {};
     const f = FAM[l.frame], ch = FAM[l.slots.chest.fam], sh = FAM[l.slots.shoulders.fam], w = (0.6 + 0.4 * ch.wide) * (0.75 + 0.25 * ch.bulk), J = this.j, sx = 0.2 * w + 0.05 + 0.02 * sh.limb;
     J.hips.position.set(0, 0, 0); J.spine.position.set(0, 0.12, 0); J.neck.position.set(0, 0.52, 0); J.head.position.set(0, 0.17, 0.012); this.tall = f.tall; this.root.scale.setScalar(f.tall);
     for (const [s, k] of [['L', 1], ['R', -1]] as const) { J[`shoulder${s}`].position.set(k * sx, 0.43, 0); J[`pauldron${s}`].position.set(k * (sx + 0.012), 0.445, 0); J[`elbow${s}`].position.set(0, -0.29, 0); J[`wrist${s}`].position.set(0, -0.265, 0); J[`hip${s}`].position.set(k * 0.1 * (0.8 + 0.2 * FAM[l.slots.thighs.fam].limb), -0.05, 0); J[`knee${s}`].position.set(0, -0.43, 0); J[`ankle${s}`].position.set(0, -0.43, 0); J[`vane${s}`].position.set(k * 0.075, 0.42, -0.2); J[`vane${s}`].scale.x = 1; }
     this.glow = glowMat(l.glow); this.eye = glowMat(l.glow, 4); this.mats.push(this.glow, this.eye); this.light.color.set(l.glow); this.glowColor.set(l.glow); this.light.position.set(0, 0.34, 0.3);
     const add = (slot: Piece['slot'], kit: Kit, m: (k: Kind) => THREE.Material) => { for (const b of kit.build()) { const mesh = new THREE.Mesh(b.geo, m(b.kind)); mesh.castShadow = this.shadows && b.kind !== 'glow'; mesh.receiveShadow = this.shadows; mesh.userData = { slot, kind: b.kind, parts: b.parts }; J[b.joint as Joint].add(mesh); this.pieces.push({ slot, mesh }); } };
-    const u = new Kit(); undersuit(u); add('under', u, () => this.dark); const pk = new Kit(); pilot(pk); add('pilot', pk, (q) => (q === 'steel' ? this.steel : this.dark)); for (const p of this.pieces) if (p.slot === 'pilot') p.mesh.visible = false;
+    const cl = CLOTHS[this.look?.cloth ?? 0], pk = new Kit(); pilot(pk); const pa = paint(this.look ? cl[2] : '#3a3d42', 'matte', this.wear); this.mats.push(pa); add('pilot', pk, (q) => (q === 'steel' ? this.steel : q === 'dark' ? this.dark : pa));
+    const who = (this.who = person(this.root, J, this.look, this.look ? { main: cl[1], accent: cl[2] } : { main: '#3b3f46', accent: '#2a2d32' }, this.shadows)); this.pieces.push({ slot: 'under', mesh: who.suit }); who.suit.userData = { slot: 'under', kind: 'dark' }; for (const m of who.bare) { m.userData = { slot: 'pilot', kind: 'dark' }; this.pieces.push({ slot: 'pilot', mesh: m }); } this.undress(false);
     const order: Slot[] = ['boots', 'thrusters', 'shins', 'knees', 'thighs', 'waist', 'chest', 'back', 'upperArms', 'shoulders', 'forearms', 'gauntlets', 'hands', 'core', 'helmet', 'faceplate', 'eyes'];
     const look = lookOf(l.slots); order.forEach((s) => { const c = l.slots[s], k = new Kit(); GEN[s](k, FAM[c.fam], look); HARDWARE[s]?.(k, FAM[c.fam], look); const a = paint(c.main, c.finish, this.wear), b = paint(c.accent, c.finish, this.wear); this.mats.push(a, b); add(s, k, (q) => (q === 'main' ? a : q === 'accent' ? b : q === 'dark' ? this.dark : q === 'steel' ? this.steel : s === 'eyes' ? this.eye : this.glow)); });
     const wm = paint('#565f63', 'brushed', this.wear), wa = paint(l.slots.chest.accent, l.slots.chest.finish, this.wear); this.mats.push(wm, wa);
@@ -67,7 +71,7 @@ export class Suit {
     const fl = (p: string, r: number, len: number, hand: boolean, tilt = 0) => { for (const core of [false, true]) { const m = new THREE.Mesh(PLUME, flameMat(l.glow, core)); m.position.copy(this.emit[p].position); m.rotation.x = tilt; m.userData = { len: len * (core ? 0.62 : 1), r: r * (core ? 0.46 : 1), tilt }; m.renderOrder = core ? 6 : 5; m.frustumCulled = false; this.emit[p].parent!.add(m); this.flames.push({ m, hand, core }); } const s = new THREE.Sprite(flareMat(l.glow)); s.position.copy(this.emit[p].position); s.userData.r = r; s.visible = false; s.renderOrder = 7; this.emit[p].parent!.add(s); this.flares.push({ s, hand }); };
     fl('footL', 0.062, 1.05, false); fl('footR', 0.062, 1.05, false); fl('backL', 0.032, 0.42, false, 0.25); fl('backR', 0.032, 0.42, false, 0.25); fl('handL', 0.046, 0.85, true); fl('handR', 0.046, 0.85, true); this.applyCloak();
   }
-  same(l: Loadout) { return Suit.keyOf(l) === this.key; }
+  same(l: Loadout) { return Suit.keyOf(l) + JSON.stringify(this.look) === this.key; }
   static keyOf(l: Loadout) { return JSON.stringify([Suit.shapeOf(l), l.slots, l.glow]); }
   /** Identifies the armor itself, ignoring paint. */
   static shapeOf(l: Loadout) { return SLOTS.map((s) => l.slots[s].fam).join() + WSLOTS.map((s) => l.weapons[s]).join() + l.frame; }

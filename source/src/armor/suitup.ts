@@ -77,7 +77,7 @@ export class SuitUp {
   private set(core: number, palm: number, rest: number, eye: number) { Object.assign(this.glowK, { core, palm, rest, eye }); for (const g of this.glows) g.m.color.copy(g.m.userData.base).multiplyScalar(g.m.userData.k * this.glowK[g.k]); }
   /** Replaces the merged meshes with loose plates and gives each one a flight plan. */
   private shatter(out: boolean) {
-    const S = this.suit, st = this.st, by = new Map<string, Shard[]>(); this.shards = []; const inv = S.root.matrixWorld.clone().invert(), clones = new Map<string, THREE.MeshBasicMaterial>();
+    const S = this.suit, st = this.st, by = new Map<string, Shard[]>(); S.undress(true); this.shards = []; const inv = S.root.matrixWorld.clone().invert(), clones = new Map<string, THREE.MeshBasicMaterial>();
     for (const p of S.pieces) {
       if (p.slot === 'under') continue; p.mesh.visible = p.slot === 'pilot'; if (p.slot === 'pilot') continue; const kind = p.mesh.userData.kind as string, slot = p.slot as string; let mat = p.mesh.material as THREE.Material;
       if (kind === 'glow') { const k = slot === 'eyes' ? 'eye' : slot === 'core' || slot === 'chest' ? 'core' : ['hands', 'gauntlets', 'handL', 'handR'].includes(slot) ? 'palm' : 'rest', src = mat as THREE.MeshBasicMaterial; let m = clones.get(k); if (!m) { m = src.clone(); m.userData = { base: (src.userData.base as THREE.Color).clone(), k: k === 'eye' ? 4 : 3.2 }; clones.set(k, m); this.glows.push({ m, k }); } mat = m; }
@@ -133,7 +133,7 @@ export class SuitUp {
   }
   private animateProps(dt: number, s: number) { const c = this.rack!.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[], fade = smooth(0, 0.5, this.t) * (1 - smooth(this.end - 0.5, this.end, this.t)), done = clamp(this.locked / Math.max(1, this.total)); c.forEach((m, i) => { if (i < 3) { m.rotation.z += dt * (i ? 0.9 : -0.5); m.material.opacity = fade * 0.75; } else if (i === 3) { const y = (this.t * (s ? 0.45 : 1.25)) % 2; m.position.y = 0.05 + (y < 1 ? y : 2 - y) * 1.85; m.material.opacity = fade * (s ? 0.12 : 0.8); } else m.material.opacity = fade * ((i - 4) / 16 < done ? 1 : 0.18 + 0.12 * Math.sin(this.t * 6 + i)); }); }
   /** Puts the real, optimized meshes back. */
-  private settle() { const S = this.suit; this.clearShards(); for (const p of S.pieces) p.mesh.visible = p.slot !== 'pilot'; for (const p of S.pieces) { const m = p.mesh.material as THREE.MeshPhysicalMaterial; if (m.isMeshPhysicalMaterial) m.emissiveIntensity = 0; } S.whole = true; S.root.scale.setScalar(S.tall); S.light.position.set(0, 0.34, 0.3); S.light.color.copy(S.glowColor); this.rack?.removeFromParent(); }
+  private settle() { const S = this.suit; this.clearShards(); for (const p of S.pieces) p.mesh.visible = true; S.undress(false); for (const p of S.pieces) { const m = p.mesh.material as THREE.MeshPhysicalMaterial; if (m.isMeshPhysicalMaterial) m.emissiveIntensity = 0; } S.whole = true; S.root.scale.setScalar(S.tall); S.light.position.set(0, 0.34, 0.3); S.light.color.copy(S.glowColor); this.rack?.removeFromParent(); }
   private close() { if (!this.swapped) { this.clearShards(); this.swapped = true; this.o.swap!(); } this.settle(); this.retracting = false; this.cues = []; this.handK = 1; this.active = false; }
   private finish(skipped: boolean) { this.close(); this.o.onDone(skipped); }
   skip() { if (!this.active) return; audio.play('su_visor', 0, 0.8, this.st.pitch); this.finish(true); }

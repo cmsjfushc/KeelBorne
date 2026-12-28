@@ -1,6 +1,9 @@
 import { FAM, FAMS, SLOTS, SLOT_STATS, type AbilityId, type Cost, type FamId, type Finish, type Slot } from '../data/frames';
 import { WEAPON, type WeaponId, type WSlot, type Weapon, WSLOTS } from '../data/weapons';
 import type { ModuleId } from '../data/research';
+/** Choices for the pilot, as indexes into the lists in armor/human.ts. */
+export interface Look { face: number; skin: number; hair: number; tint: number; cloth: number }
+export const LOOK: Look = { face: 0, skin: 2, hair: 2, tint: 1, cloth: 0 };
 export interface SlotCfg { fam: FamId; main: string; accent: string; finish: Finish }
 export interface Loadout { name: string; frame: FamId; slots: Record<Slot, SlotCfg>; glow: string; weapons: Record<WSlot, WeaponId | null>; ability: AbilityId; modules: ModuleId[] }
 export interface Settings { quality: 'low' | 'medium' | 'high' | 'ultra'; autoRes: boolean; motionBlur: boolean; bloom: boolean; /** Creases, contact shadows and sun haze. High and Ultra only. */ shading: boolean; /** Clouds with volume, on Medium and up. */ clouds: boolean; /** Film-style color. */ film: boolean; shake: number; fov: number; sens: number; invertY: boolean; master: number; music: number; sfx: number; voice: boolean; touch: 'auto' | 'on' | 'off'; dayCycle: boolean; weather: 'auto' | 'clear' | 'rain' | 'overcast'; difficulty: 'easy' | 'normal' | 'hard'; showFps: boolean; slowmo: boolean }
@@ -16,7 +19,7 @@ function mergeKeys(old: Partial<Record<Action, string>> = {}) {
 export interface Stats { kills: number; topSpeed: number; distance: number; bridges: number; maxCombo: number; caches: number; bosses: number; rams: number; landings: number; calls: number; waves: number; felled?: number }
 export interface Profile {
   v: 1; started: boolean; res: Cost; missions: Record<string, number>; frames: FamId[]; parts: Partial<Record<Slot, FamId[]>>; weapons: WeaponId[]; weaponLv: Partial<Record<WeaponId, number>>;
-  research: Record<string, number>; finishes: Finish[]; modules: ModuleId[]; loadouts: Loadout[]; active: number; caches: number[]; sites: string[]; races: Record<string, number>; challenges: string[]; stats: Stats; settings: Settings; keys: Record<Action, string>;
+  research: Record<string, number>; finishes: Finish[]; modules: ModuleId[]; loadouts: Loadout[]; active: number; caches: number[]; sites: string[]; races: Record<string, number>; challenges: string[]; stats: Stats; settings: Settings; keys: Record<Action, string>; /** Who is in the suit. */ pilot: Look;
 }
 export function factoryLoadout(id: FamId): Loadout {
   const f = FAM[id];
@@ -30,13 +33,13 @@ export const defaultSettings = (): Settings => ({ quality: handheld ? (weak ? 'l
 export const newProfile = (settings?: Settings, keys?: Record<Action, string>): Profile => ({
   v: 1, started: false, res: { alloy: 300, data: 80, cores: 0 }, missions: {}, frames: ['fledgling'], parts: {}, weapons: ['pulse', 'wrist'], weaponLv: {}, research: {}, finishes: ['gloss', 'matte', 'worn'], modules: [],
   loadouts: [factoryLoadout('fledgling')], active: 0, caches: [], sites: [], races: {}, challenges: [], stats: { kills: 0, topSpeed: 0, distance: 0, bridges: 0, maxCombo: 0, caches: 0, bosses: 0, rams: 0, landings: 0, calls: 0, waves: 0 },
-  settings: settings ?? defaultSettings(), keys: keys ?? { ...DEFAULT_KEYS },
+  settings: settings ?? defaultSettings(), keys: keys ?? { ...DEFAULT_KEYS }, pilot: { ...LOOK },
 });
 const KEY = 'keelborne.save.v1';
 function load(): Profile {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const p = JSON.parse(raw), d = newProfile(); return { ...d, ...p, settings: { ...d.settings, ...p.settings }, keys: mergeKeys(p.keys), stats: { ...d.stats, ...p.stats } }; }
+    if (raw) { const p = JSON.parse(raw), d = newProfile(); return { ...d, ...p, settings: { ...d.settings, ...p.settings }, keys: mergeKeys(p.keys), stats: { ...d.stats, ...p.stats }, pilot: { ...d.pilot, ...p.pilot } }; }
   } catch { /* storage may be unavailable or corrupt: start fresh */ }
   return newProfile();
 }

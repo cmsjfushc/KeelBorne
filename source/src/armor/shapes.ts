@@ -46,7 +46,7 @@ export function blade(pts: [number, number][], th: number, bev = 0.25) {
   const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1]))), b = th * bev;
   return toCreasedNormals(strip(new THREE.ExtrudeGeometry(s, { depth: th - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -th / 2 + b)), 0.4);
 }
-export type Kind = 'main' | 'accent' | 'dark' | 'glow' | 'steel';
+export type Kind = 'main' | 'accent' | 'dark' | 'glow' | 'steel' | 'glass';
 /** Collects geometry by joint and material, then merges it. */
 export class Kit {
   /** Joints that sit on the center line, so mirrored parts stay on the same joint. */

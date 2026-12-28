@@ -13,6 +13,7 @@ An original open-world armored-flight game for the browser. Three.js, React, Typ
 - Buildings by [spicybamer](https://sketchfab.com/spicybamer), CC BY 4.0: [industrial building](https://sketchfab.com/3d-models/770acf6b0da74af397f748d95141f8be)
   Changed: resized, reduced versions added for distance, textures recompressed, windows light up at night.
 - Close-up vehicles: Car Kit by [Kenney](https://kenney.nl), CC0.
+- Pilot and trooper bodies: [MakeHuman](http://www.makehumancommunity.org) base mesh and faces, CC0, converted by `tools/human/build.py`.
 - Asphalt, paving, concrete and rock textures: [Poly Haven](https://polyhaven.com), CC0.
 
 

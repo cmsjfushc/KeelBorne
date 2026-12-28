@@ -85,3 +85,5 @@ dl{display:grid;grid-template-columns:auto auto;gap:3px 16px;margin:10px 0 0}dt{
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition-duration:.01s!important}}
 
 .over{display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(11,12,14,.35),rgba(11,12,14,.88));animation:over .5s}.over h1{font:900 clamp(72px,13vw,190px)/.85 var(--head);text-transform:uppercase;color:var(--red);margin:0 0 18px}.over p{font-size:24px;font-weight:600;margin:0 0 6px}.over nav{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}@keyframes over{from{opacity:0}}
+
+.who{padding:12px 0;border-top:1px solid var(--rule)}.who h3{font:700 13px/1 var(--body);margin:0 0 9px;opacity:.75}.who>div{display:flex;flex-wrap:wrap;gap:7px}.who button{min-height:40px;padding:0 13px;border:1px solid var(--rule);font:600 14px/1 var(--body)}.who button.on{background:#f3f0e6;color:#0b0d0f}.who .dot{width:40px;padding:0;border:0;outline:1px solid rgba(255,255,255,.25)}.who .dot.on{outline:3px solid var(--hi);outline-offset:2px}

@@ -3,7 +3,7 @@ import { FAM, SLOTS, type Slot } from '../data/frames';
 import { WSLOTS, type WeaponId, type WSlot } from '../data/weapons';
 import type { Loadout } from '../core/save';
 import { damp, lerp, V } from '../core/math';
-import { box, cyl, Kit, blade, tor, type Kind } from './shapes';
+import { box, cyl, detail, Kit, blade, tor, type Kind } from './shapes'; import { handheld, profile } from '../core/save';
 import { GEN, HARDWARE, lookOf, pilot } from './parts';
 import { darkMat, steelMat, flameMat, flareMat, glowMat, paint } from './materials';
 export type Joint = 'hips' | 'spine' | 'neck' | 'head' | 'shoulderL' | 'shoulderR' | 'pauldronL' | 'pauldronR' | 'elbowL' | 'elbowR' | 'wristL' | 'wristR' | 'hipL' | 'hipR' | 'kneeL' | 'kneeR' | 'ankleL' | 'ankleR' | 'vaneL' | 'vaneR';
@@ -53,6 +53,7 @@ export class Suit {
   undress(on: boolean) { for (const p of this.pieces) if (p.slot === 'pilot') p.mesh.visible = on; if (this.who) this.who.slim.value = on ? 0 : 0.012; }
   build(l: Loadout) {
     const key = Suit.keyOf(l) + JSON.stringify(this.look); if (key === this.key) return; this.key = key;
+    detail.k = this.look && !handheld && profile.settings.quality !== 'low' ? 2 : 1;
     this.who?.dispose(); this.pieces.forEach((p) => { p.mesh.removeFromParent(); if (!p.mesh.geometry.userData.shared) p.mesh.geometry.dispose(); }); this.mats.forEach((m) => m.dispose()); this.flames.forEach((f) => { f.m.removeFromParent(); f.m.material.dispose(); }); this.flares.forEach((f) => { f.s.removeFromParent(); f.s.material.dispose(); }); this.pieces = []; this.mats = []; this.flames = []; this.flares = [];
     Object.values(this.emit).forEach((e) => e.removeFromParent()); this.emit = {};
     const f = FAM[l.frame], ch = FAM[l.slots.chest.fam], sh = FAM[l.slots.shoulders.fam], w = (0.6 + 0.4 * ch.wide) * (0.75 + 0.25 * ch.bulk), J = this.j, sx = 0.2 * w + 0.05 + 0.02 * sh.limb;
@@ -69,7 +70,7 @@ export class Suit {
     const em = (n: string, p: Joint, x: number, y: number, z: number) => { const o = new THREE.Object3D(); o.position.set(x, y, z); J[p].add(o); this.emit[n] = o; };
     em('handL', 'wristL', -0.02, -0.12, 0); em('handR', 'wristR', 0.02, -0.12, 0); em('foreL', 'elbowL', 0.09, -0.24, 0); em('foreR', 'elbowR', -0.09, -0.24, 0); em('shoulderL', 'spine', sx + 0.02, 0.58, 0); em('shoulderR', 'spine', -sx - 0.02, 0.58, 0); em('chest', 'spine', 0, 0.34, 0.2); em('back', 'spine', 0.16, 0.68, 0.05); em('legL', 'kneeL', 0.09, -0.15, -0.06); em('legR', 'kneeR', -0.09, -0.15, -0.06); em('footL', 'ankleL', 0, -0.13, -0.035); em('footR', 'ankleR', 0, -0.13, -0.035); em('backL', 'spine', 0.066, 0.14, -0.2); em('backR', 'spine', -0.066, 0.14, -0.2);
     const fl = (p: string, r: number, len: number, hand: boolean, tilt = 0) => { for (const core of [false, true]) { const m = new THREE.Mesh(PLUME, flameMat(l.glow, core)); m.position.copy(this.emit[p].position); m.rotation.x = tilt; m.userData = { len: len * (core ? 0.62 : 1), r: r * (core ? 0.46 : 1), tilt }; m.renderOrder = core ? 6 : 5; m.frustumCulled = false; this.emit[p].parent!.add(m); this.flames.push({ m, hand, core }); } const s = new THREE.Sprite(flareMat(l.glow)); s.position.copy(this.emit[p].position); s.userData.r = r; s.visible = false; s.renderOrder = 7; this.emit[p].parent!.add(s); this.flares.push({ s, hand }); };
-    fl('footL', 0.062, 1.05, false); fl('footR', 0.062, 1.05, false); fl('backL', 0.032, 0.42, false, 0.25); fl('backR', 0.032, 0.42, false, 0.25); fl('handL', 0.046, 0.85, true); fl('handR', 0.046, 0.85, true); this.applyCloak();
+    detail.k = 1; fl('footL', 0.062, 1.05, false); fl('footR', 0.062, 1.05, false); fl('backL', 0.032, 0.42, false, 0.25); fl('backR', 0.032, 0.42, false, 0.25); fl('handL', 0.046, 0.85, true); fl('handR', 0.046, 0.85, true); this.applyCloak();
   }
   same(l: Loadout) { return Suit.keyOf(l) + JSON.stringify(this.look) === this.key; }
   static keyOf(l: Loadout) { return JSON.stringify([Suit.shapeOf(l), l.slots, l.glow]); }

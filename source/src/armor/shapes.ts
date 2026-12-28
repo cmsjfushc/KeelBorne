@@ -5,6 +5,7 @@ import { clamp, lerp } from '../core/math';
 /** y, half-width, half-depth, x offset, z offset */
 export type Ring = [number, number, number, number?, number?];
 const D = Math.PI / 180;
+/** Level of refinement: 1 as modeled, 2 subdivides every surface once more so curves and corners stay round up close. */ export const detail = { k: 1 };
 export function ringAt(R: Ring[], t: number): Required<Ring> {
   const f = clamp(t) * (R.length - 1), i = Math.min(Math.floor(f), R.length - 2), u = f - i, g = (k: number, j: number) => (R[clamp(k, 0, R.length - 1)][j] ?? 0) as number;
   const c = (j: number) => { const a = g(i - 1, j), b = g(i, j), d = g(i + 1, j), e = g(i + 2, j); return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); };
@@ -18,7 +19,7 @@ export function onRing(R: Ring[], t: number, deg: number, n: number, inset = 0):
 }
 /** A curved plate with thickness and beveled edges, cut from a loft between two angles. */
 export function plate(R: Ring[], a0: number, a1: number, n: number, seg: number, th = 0.012, o: { rows?: number; t0?: number; t1?: number; skew?: number; flat?: boolean } = {}): THREE.BufferGeometry {
-  const full = a1 - a0 >= 359, rows = o.rows ?? Math.max(2, (R.length - 1) * 3), cols = Math.max(2, Math.round((seg * (a1 - a0)) / 180)), t0 = o.t0 ?? 0, t1 = o.t1 ?? 1, bev = th * 0.45;
+  seg *= detail.k; const full = a1 - a0 >= 359, rows = (o.rows ?? Math.max(2, (R.length - 1) * 3)) * (o.flat ? 1 : detail.k), cols = Math.max(2, Math.round((seg * (a1 - a0)) / 180)), t0 = o.t0 ?? 0, t1 = o.t1 ?? 1, bev = th * 0.45;
   const us: [number, number][] = [], vs: [number, number][] = [];
   const bu = Math.min(0.06, 0.5 / cols), bv = Math.min(0.06, 0.4 / rows);
   if (full) for (let i = 0; i <= cols; i++) us.push([i / cols, 0]); else { us.push([0, th], [0, bev]); for (let i = 0; i <= cols; i++) us.push([lerp(bu, 1 - bu, i / cols), 0]); us.push([1, bev], [1, th]); }
@@ -37,14 +38,18 @@ export function plate(R: Ring[], a0: number, a1: number, n: number, seg: number,
 }
 export const solid = (R: Ring[], n = 2, seg = 10, rows?: number) => plate(R, -180, 180, n, seg, 0.01, { rows });
 const strip = (g: THREE.BufferGeometry) => { const x = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(x.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'pl') x.deleteAttribute(k); if (!x.attributes.pl) x.setAttribute('pl', new THREE.BufferAttribute(new Float32Array(x.attributes.position.count * 4), 4)); return x; };
-export const box = (w: number, h: number, d: number, r = 0.2) => strip(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * r));
-export const cyl = (r0: number, r1: number, h: number, s = 16, open = false) => strip(new THREE.CylinderGeometry(r0, r1, h, s, 1, open));
-export const tor = (r: number, t: number, s = 24) => strip(new THREE.TorusGeometry(r, t, 8, s));
-export const ball = (r: number, s = 14) => strip(new THREE.SphereGeometry(r, s, Math.round(s * 0.7)));
+/** A cylinder with its edges rounded over, like a part from a lathe. */
+function turned(r0: number, r1: number, h: number, s: number) { const e = Math.min(h * 0.22, Math.min(r0, r1) * 0.2, 0.012), p: THREE.Vector2[] = [new THREE.Vector2(0, -h / 2)], n = 3; if (Math.min(r0, r1) < 0.004) return new THREE.CylinderGeometry(r0, r1, h, s, 1); for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI / 2; p.push(new THREE.Vector2(r1 - e + Math.sin(a) * e, -h / 2 + e - Math.cos(a) * e)); } for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI / 2; p.push(new THREE.Vector2(r0 - e + Math.cos(a) * e, h / 2 - e + Math.sin(a) * e)); } p.push(new THREE.Vector2(0, h / 2)); return toCreasedNormals(new THREE.LatheGeometry(p, s), 0.7); }
+/** Corner cutting: each pass replaces a corner with two softer ones, and long edges stay straight. */
+function soften(p: [number, number][], th: number) { for (let k = 0; k < 2; k++) { const o: [number, number][] = []; p.forEach((b, i) => { const a = p[(i + p.length - 1) % p.length], c = p[(i + 1) % p.length], q = (e: [number, number]): [number, number] => { const L = Math.hypot(e[0] - b[0], e[1] - b[1]), t = Math.min(0.25, (th * (k ? 0.22 : 0.6)) / (L || 1)); return [b[0] + (e[0] - b[0]) * t, b[1] + (e[1] - b[1]) * t]; }; o.push(q(a), q(c)); }); p = o; } return p; }
+export const box = (w: number, h: number, d: number, r = 0.2) => strip(new RoundedBoxGeometry(w, h, d, detail.k > 1 ? 4 : 2, Math.min(w, h, d) * r));
+export const cyl = (r0: number, r1: number, h: number, s = 16, open = false) => strip(detail.k > 1 && !open && h > 0.012 ? turned(r0, r1, h, s * 2) : new THREE.CylinderGeometry(r0, r1, h, detail.k > 1 ? s * 2 : s, 1, open));
+export const tor = (r: number, t: number, s = 24) => strip(new THREE.TorusGeometry(r, t, detail.k > 1 ? 12 : 8, s * detail.k));
+export const ball = (r: number, s = 14) => strip(new THREE.SphereGeometry(r, s * detail.k, Math.round(s * 0.7) * detail.k));
 /** Extruded outline in XY, centered in Z, with a small bevel. */
 export function blade(pts: [number, number][], th: number, bev = 0.25) {
-  const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1]))), b = th * bev;
-  return toCreasedNormals(strip(new THREE.ExtrudeGeometry(s, { depth: th - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -th / 2 + b)), 0.4);
+  if (detail.k > 1) pts = soften(pts, th); const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1]))), b = th * bev;
+  return toCreasedNormals(strip(new THREE.ExtrudeGeometry(s, { depth: th - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: detail.k > 1 ? 3 : 1, curveSegments: 6 }).translate(0, 0, -th / 2 + b)), detail.k > 1 ? 0.62 : 0.4);
 }
 export type Kind = 'main' | 'accent' | 'dark' | 'glow' | 'steel' | 'glass';
 /** Collects geometry by joint and material, then merges it. */

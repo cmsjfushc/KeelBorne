@@ -31,6 +31,10 @@ Tests need Playwright and a running dev server: `npm test` (menus, workshop, sav
 - `src/missions` mission runner, `src/data` frames, weapons, research, missions
 - `src/ui` HUD, menus, touch controls, `src/core` saving, input, onboard AI voice
 
+
+### Graphics techniques
+Refined armor surfaces with rounded edges; reflections traced through a height grid of the whole city (`src/world/mirror.ts`); mountains shaped by simulated rain; snow that keeps prints (`src/world/snow.ts`); spring-driven body and car motion; HDR northern lights on clear nights.
+
 ## Suit-up system
 
 `src/armor/suitup.ts` is one sequencer shared by the workshop and the city. It cuts a suit's own geometry back into its plates, flies each one in, slides it home and locks it, then swaps the optimized meshes back. Per-frame styles, stage timings and slot order are data in `src/data/suitup.ts`; sounds are the `su_*` cases in `src/engine/audio.ts`.

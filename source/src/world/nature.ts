@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import { V } from '../core/math'; import { handheld, profile } from '../core/save'; import ROCK from './tex/rock.webp'; import ROCKN from './tex/rock_n.webp'; import { loadTex } from './trees'; import { coarsen, GRID, heightAt, relief, traits } from './relief'; import { cellOf, isLand, N, P } from './map';
+import { mirrored } from './mirror'; import * as THREE from 'three'; import { V } from '../core/math'; import { handheld, profile } from '../core/save'; import ROCK from './tex/rock.webp'; import ROCKN from './tex/rock_n.webp'; import { loadTex } from './trees'; import { coarsen, GRID, heightAt, relief, traits } from './relief'; import { cellOf, isLand, N, P } from './map';
 /** Mountain tiles. `every` skips grid lines on slower machines; normals always come from the full grid. */
 export function mountains(every: number) {
   if (every > 1) coarsen(); else relief(0, 0); const { nx, nz, x0, z0, step } = GRID, m = rockMat(), out: THREE.Mesh[] = [], T = 80, n = V(); for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) {
@@ -52,5 +52,5 @@ export function sea(ripple: THREE.Texture, time: { value: number }, wind: { valu
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       #if NUM_DIR_LIGHTS > 0
       { /* sun shining through the tops of the waves */ vec3 L=directionalLights[0].direction, E=normalize(vViewPosition); float t=pow(max(dot(E,-normalize(L-normal*.35)),0.),3.)*max(gUp+.25,0.)*(1.-gFoam); reflectedLight.directDiffuse+=directionalLights[0].color*vec3(.02,.17,.13)*(t*.55+max(gUp,0.)*.05); }
-      #endif`); }; const o = new THREE.Mesh(g, m); o.position.y = -3; o.frustumCulled = false; o.receiveShadow = true; return o;
+      #endif`); }; mirrored(m, 0.5, 0.72, 1500); const o = new THREE.Mesh(g, m); o.position.y = -3; o.frustumCulled = false; o.receiveShadow = true; return o;
 }

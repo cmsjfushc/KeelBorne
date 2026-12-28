@@ -1,4 +1,4 @@
-import { handheld } from '../core/save'; import { scarred } from './scars'; import { breakMat, shatter, type Shard, type Soup } from './shatter';
+import { mirrored } from './mirror'; import { handheld } from '../core/save'; import { scarred } from './scars'; import { breakMat, shatter, type Shard, type Soup } from './shatter';
 import * as THREE from 'three';
 import DATA from './buildings.json';
 import { loadTex } from './trees';
@@ -36,7 +36,7 @@ export class Buildings {
     const by = new Map<string, Placed[]>(); for (const b of list) (by.get(b.m) ?? by.set(b.m, []).get(b.m)!).push(b);
     for (const [k, l] of by) {
       const raw = RAW[k], pos = new THREE.BufferAttribute(Float32Array.from(new Int16Array(un(raw.p)), (x) => x / 180), 3), nor = new THREE.BufferAttribute(new Int8Array(un(raw.n)), 3, true), uv = new THREE.BufferAttribute(Float32Array.from(new Int16Array(un(raw.u)), (x) => x * raw.s), 2);
-      const mats = raw.parts.map((p) => scarred(material(p, night), 'building')), mat = mats.length > 1 ? mats : mats[0], Q = new THREE.Quaternion(), up = THREE.Object3D.DEFAULT_UP;
+      const mats = raw.parts.map((p) => mirrored(scarred(material(p, night), 'building'), 4.5)), mat = mats.length > 1 ? mats : mats[0], Q = new THREE.Quaternion(), up = THREE.Object3D.DEFAULT_UP;
       const lod = ([['i', 'near'], ['m', 'mid'], ['f', 'far']] as const).map(([ix, gk], n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', pos); g.setAttribute('normal', nor); g.setAttribute('uv', uv); g.setIndex(new THREE.BufferAttribute(new Uint16Array(un(raw[ix])), 1)); if (mats.length > 1) raw.parts.forEach((p, i) => g.addGroup(p[gk][0], p[gk][1], i)); const im = new THREE.InstancedMesh(g, mat, l.length); im.setColorAt(0, new THREE.Color()); im.frustumCulled = false; im.castShadow = n < 2; im.receiveShadow = true; group.add(im); return im; });
       this.sets.push({ lod, list: l, top: raw.h, rad: Math.hypot(raw.w, raw.d, raw.h) / 2, m: l.map((b) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0.36, b.z), Q.setFromAxisAngle(up, (b.r * Math.PI) / 2), new THREE.Vector3(b.s, b.s, b.s))), c: l.map((b) => new THREE.Color(b.tint, b.tint * 0.99, b.tint * 0.97)) });
     }

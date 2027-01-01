@@ -104,6 +104,8 @@ export class City {
     return this.falls ? this.falls.ray(o, d, best) : best;
   }
   clear(a: THREE.Vector3, b: THREE.Vector3) { const d = b.clone().sub(a), l = d.length(); return l < 0.1 || this.ray(a, d.divideScalar(l), l) >= l - 0.5; }
+  /** Whether a point is inside something solid. */
+  inside(q: THREE.Vector3, m = 0.12) { return this.cell(q.x, q.z).some((b) => q.x > b.x0 + m && q.x < b.x1 - m && q.z > b.z0 + m && q.z < b.z1 - m && q.y > b.y0 + m && q.y < b.y1 - m); }
   nearestBuilding(p: THREE.Vector3, minH = 25, r = 260): Box | null { let best: Box | null = null, bd = r; const seen = new Set<Frame>(); const K = Math.ceil(r / HC); for (let i = -K; i <= K; i++) for (let j = -K; j <= K; j++) for (const q of this.cell(p.x + i * HC, p.z + j * HC)) { const f = q.own; if (f && (f.state || seen.has(f))) continue; if (f) seen.add(f); const b: Box = f ? f.hull : q; if (b.y1 < p.y + 5 || b.y1 - b.y0 < minH) continue; const d = Math.hypot((b.x0 + b.x1) / 2 - p.x, (b.z0 + b.z1) / 2 - p.z); if (d < bd) { bd = d; best = b; } } return best; }
   // ── construction ─────────────────────────────────────────────
   private put(s: Shape, x: number, y: number, z: number, w: number, h: number, d: number, col: THREE.ColorRepresentation, style: number, solid = true, r = 0) { this.insts.push({ s, x, y, z, w, h, d, r, col: new THREE.Color(col), seed: this.rnd(), style }); if (solid) this.shape(s, x, y, z, w, h, d); }

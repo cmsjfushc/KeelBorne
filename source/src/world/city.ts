@@ -74,7 +74,7 @@ export class City {
   }
   // ── collision ────────────────────────────────────────────────
   solid(x: number, y: number, z: number, w: number, h: number, d: number) { this.addBox({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2, m: this.stuff }); }
-  /** What newly placed walls are made of. */ private stuff: Stuff = 'concrete'; /** The box touched by the last `collide`, or null for open ground. */ private hit_: Box | null = null;
+  /** What newly placed walls are made of. */ private stuff: Stuff = 'concrete'; /** The box touched by the last `collide`, or null for open ground. */ hit_: Box | null = null;
   /** Material of the last surface `collide` found. */ touched(p: THREE.Vector3): Stuff { const b = this.hit_; return b ? (b.y1 < 5 ? 'ground' : b.m ?? 'concrete') : this.isWater(p.x, p.z) ? 'water' : 'ground'; }
   addBox(b: Box) { this.boxes.push(b); for (let i = Math.floor(b.x0 / HC); i <= Math.floor(b.x1 / HC); i++) for (let j = Math.floor(b.z0 / HC); j <= Math.floor(b.z1 / HC); j++) { const k = (i + 500) * 1000 + j + 500; const a = this.hash.get(k); if (a) a.push(b); else this.hash.set(k, [b]); } }
   /** Takes boxes out of the world again. */

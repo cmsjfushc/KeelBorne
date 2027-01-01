@@ -71,7 +71,7 @@ export class Player {
   /** Cars and street lamps in the way. */
   private street(from: THREE.Vector3) {
     if (this.pos.y > 14 && from.y > 14) return; const sp = this.speed, C = G.city, c = C.carNear(from, this.pos, 2); if (c) {
-      const n = V(this.pos.x - c.x, 0, this.pos.z - c.z); if (n.lengthSq() < 0.01) n.set(1, 0, 0); n.normalize(); if (sp < 16 || this.slam === 2) { if (this.slam !== 2) { this.pos.x = c.x + n.x * 2.05; this.pos.z = c.z + n.z * 2.05; } else wreckage.car(c.i, V(n.x * -8, 6, n.z * -8)); }
+      const n = V(this.pos.x - c.x, 0, this.pos.z - c.z); if (n.lengthSq() < 0.01) n.set(1, 0, 0); n.normalize(); if (sp < 16 || this.slam === 2) { if (this.slam !== 2) { this.pos.x = c.x + n.x * 2.05; this.pos.z = c.z + n.z * 2.05; C.collide(this.pos, 0.95, this.n); } else wreckage.car(c.i, V(n.x * -8, 6, n.z * -8)); }
       else { wreckage.car(c.i, V().copy(this.vel).multiplyScalar(0.45)); const j = judge(sp, 'vehicle', this.stats.mass, profile.settings.difficulty === 'easy'); this.vel.multiplyScalar(0.72); this.touchT = 0; this.lastInto = sp; G.rig.shake(0.5 + sp / 300); G.rig.jolt(3); if (!G.missions.safe) { this.n.copy(this.vel).normalize().negate(); if (j.level > 1 && !this.grounded) this.lose(j.tumble * 0.7, this.n, sp * 0.5); this.crash(Math.min(j.loss, 0.6), 'vehicle', sp); } }
     }
     if (!this.dead && sp > 20 && this.pos.y < 9) { const l = C.lampNear(from, this.pos, 0.95); if (l) { wreckage.lamp(l, this.vel); this.vel.multiplyScalar(0.94); G.rig.shake(0.3); if (!G.missions.safe) this.crash(0.012, 'metal'); } }

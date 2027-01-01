@@ -21,7 +21,7 @@ class Wreckage {
   blast(p: THREE.Vector3, r: number) { if (p.y > r + 3) return; for (let i = 0; i < 3; i++) { const c = G.city.carNear(p, p, r); if (!c) return; this.car(c.i, V(c.x - p.x, 0, c.z - p.z).normalize().multiplyScalar(9)); } }
   /** Knocks a car out of traffic and sends it tumbling. */
   car(i: number, push: THREE.Vector3) {
-    const at = G.city.takeCar(i); if (!at) return; const b = this.body(G.city.carGeo, this.dark, true); b.m.position.set(at.x, at.y + 0.6, at.z); b.m.rotation.set(0, at.yaw, 0); b.m.scale.set(1.06, 0.72, 0.9); b.h = 0.25; b.v.copy(push).clampLength(0, 34); b.v.y = Math.max(b.v.y, 5 + b.v.length() * 0.22); b.w.set(rand(-4, 4), rand(-3, 3), rand(-4, 4));
+    const at = G.city.takeCar(i); if (!at) return; const b = this.body(at.geo, this.dark, true); b.m.position.set(at.x, at.y + 0.6, at.z); b.m.rotation.set(0, at.yaw, 0); b.m.scale.set(1.06, 0.72, 0.9); b.h = 0.25; b.v.copy(push).clampLength(0, 34); b.v.y = Math.max(b.v.y, 5 + b.v.length() * 0.22); b.w.set(rand(-4, 4), rand(-3, 3), rand(-4, 4));
     const p = V(at.x, at.y + 1, at.z); G.fx.explode(p, 3.4, '#ff9a4a'); G.fx.rubble(p, V(0, 1, 0), 12, 11, 0.16, TINT.vehicle, at.y); audio.play('boom', p.distanceTo(G.player.pos), 0.9, 0.9, G.combat.pan(p));
   }
   lamp(l: Lamp, push: THREE.Vector3) { const M = G.city.takeLamp(l), b = this.body(l.im.geometry, this.post, false); M.decompose(b.m.position, b.m.quaternion, b.m.scale); b.m.scale.setScalar(1); b.h = 0.12; b.v.copy(push).multiplyScalar(0.35).clampLength(0, 22); b.v.y = 4; b.w.set(push.z, 0, -push.x).normalize().multiplyScalar(2.4); const p = b.m.position.clone(); p.y += 2; G.fx.burst(p, '#ffe2a8', 18, 16, 0.2, 0.5); audio.play('clank', p.distanceTo(G.player.pos)); }

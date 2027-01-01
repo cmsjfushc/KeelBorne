@@ -71,7 +71,7 @@ export class Sky {
     L.color.copy(moon ? C('#7f9fd0') : C('#fff1dc').lerp(C('#ffa766'), gold)); L.intensity = (moon ? 0.9 * smooth(0.5, 1, this.night) : 4.7 * (1 - this.night * 2)) * (1 - o * 0.72) + this.flash * 4; L.intensity = Math.max(L.intensity, 0.02);
     const snap = 4; L.target.position.set(Math.round(focus.x / snap) * snap, Math.round(focus.y / snap) * snap, Math.round(focus.z / snap) * snap); L.position.copy(L.target.position).addScaledVector(d, 750);
     this.aurora = smooth(0.7, 1, this.night) * (1 - smooth(0.15, 0.6, o)) * (0.72 + 0.28 * Math.sin(this.time.value * 0.05)); u.aur.value = this.aurora;
-    this.hemi.color.copy(u.mid.value).lerp(this.warm, 0.3 * (1 - this.night)); this.hemi.groundColor.set(moon ? '#1c2634' : '#4d5049'); this.hemi.intensity = 0.36 + o * 0.16 + this.night * 0.9 + this.flash; this.hemi.color.lerp(GREEN, this.aurora * 0.34);
+    this.hemi.color.copy(u.mid.value).lerp(this.warm, 0.3 * (1 - this.night)); this.hemi.groundColor.set(moon ? '#1c2634' : '#4d5049'); this.hemi.intensity = 0.56 + o * 0.16 + this.night * 0.9 + this.flash; this.hemi.color.lerp(GREEN, this.aurora * 0.34);
     this.dome.position.copy(cam);
     this.rainMesh.visible = this.rain > 0.03; const ru = this.rainMesh.material.uniforms; ru.cam.value.copy(cam); ru.vel.value.copy(vel); ru.a.value = this.rain;
     this.envT -= dt; if (this.envT < 0 && (Math.abs(this.hour - this.envHour) > 0.25 || this.envHour === -99)) { this.bake(); this.envT = 4; }

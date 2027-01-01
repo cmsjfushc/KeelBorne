@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import { perks } from '../missions/perks'; import * as THREE from 'three';
 import { clamp, rand, V } from '../core/math'; import { G } from '../engine/ctx'; import { input } from '../core/input'; import { audio } from '../engine/audio'; import { loadout } from '../core/save'; import type { Foe } from './foes';
 type Move = 'jabL' | 'jabR' | 'kick' | 'heavy' | 'dive' | 'throw';
 const DMG: Record<Move, number> = { jabL: 55, jabR: 60, kick: 130, heavy: 210, dive: 150, throw: 0 }, PUSH: Record<Move, number> = { jabL: 14, jabR: 16, kick: 48, heavy: 62, dive: 58, throw: 70 };
@@ -31,7 +31,7 @@ export class Melee {
   }
   private canThrow(f: Foe) { return !f.boss && f.def.fly && f.hp < f.max * 0.32 && f.kind !== 'warhead' && f.kind !== 'courier'; }
   private land(f: Foe, d: THREE.Vector3) {
-    const p = G.player, m = this.move!, fast = m === 'dive' ? Math.min(220, p.speed * 0.9) : 0, at = V().copy(f.pos).addScaledVector(d, -f.def.r * 0.8); this.hitDone = true; this.t = 0.24; this.lands++; this.chain++; this.chainT = 0.95; const dmg = (DMG[m] + fast) * p.stats.damage, h = f.boss ? f.nearest(p.pos) : null;
+    const p = G.player, m = this.move!, fast = m === 'dive' ? Math.min(220, p.speed * 0.9) : 0, at = V().copy(f.pos).addScaledVector(d, -f.def.r * 0.8); this.hitDone = true; this.t = 0.24; this.lands++; if (perks.n('fists')) p.heal(p.stats.armor * 0.04 * perks.n('fists')); this.chain++; this.chainT = 0.95; const dmg = (DMG[m] + fast) * p.stats.damage * (1 + 0.6 * perks.n('fists')), h = f.boss ? f.nearest(p.pos) : null;
     p.vel.copy(f.vel).multiplyScalar(0.5).addScaledVector(d, m === 'dive' ? 16 : -4); p.invuln = Math.max(p.invuln, 0.3); const big = m === 'heavy' || m === 'kick' || m === 'dive' || m === 'throw';
     /* small and past the target, so your own suit stays in view */ const o = V().copy(at).addScaledVector(d, 0.8); G.fx.burst(o, '#ffe6b0', big ? 26 : 12, big ? 30 : 20, 0.3, 0.16, d); G.fx.flash(V().copy(o).addScaledVector(d, 1.5), '#ffd9a0', big ? 60 : 25); audio.play('clank', 0, big ? 1 : 0.65, big ? 0.7 : 1.05); audio.play('hit', 0, 1, big ? 0.65 : 0.9); G.rig.shake(big ? 0.5 : 0.22); G.rig.punch(big ? 0.4 : 0.12);
     if (m === 'throw') { const down = V().copy(d).multiplyScalar(0.6).add(V(rand(-0.2, 0.2), -1, rand(-0.2, 0.2))).normalize(); f.vel.copy(down).multiplyScalar(PUSH.throw); f.breakGuard(); G.combat.strike(f, f.hp * 20, at, -1, 'melee'); G.combat.award('Takedown', 30); G.combat.finish(0.55); return; }

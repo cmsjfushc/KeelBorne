@@ -4,7 +4,7 @@ type G = (k: Kit, f: Fam, look: (s: Slot) => Fam) => void;
 const scale = (R: Ring[], sx: number, sz = sx): Ring[] => R.map(([y, a, b, c = 0, d = 0]) => [y, a * sx, b * sz, c, d]);
 /** Face loft per family. Several have a prow, so no two read alike head-on. */
 const FACE: Record<FamId, Ring[]> = {
-  fledgling: [[-0.135, 0.062, 0.085, 0, 0.012], [-0.07, 0.08, 0.108, 0, 0.012], [0, 0.092, 0.118, 0, 0.006], [0.055, 0.094, 0.115]],
+  fledgling: [[-0.142, 0.042, 0.096, 0, 0.028], [-0.08, 0.072, 0.124, 0, 0.02], [-0.005, 0.089, 0.123, 0, 0.008], [0.055, 0.091, 0.115]],
   kestrel: [[-0.14, 0.036, 0.1, 0, 0.03], [-0.085, 0.066, 0.128, 0, 0.024], [-0.015, 0.088, 0.124, 0, 0.008], [0.055, 0.09, 0.114]],
   heron: [[-0.15, 0.02, 0.112, 0, 0.045], [-0.085, 0.052, 0.142, 0, 0.034], [-0.01, 0.078, 0.128, 0, 0.012], [0.055, 0.08, 0.11]],
   bastion: [[-0.13, 0.086, 0.092, 0, 0.014], [-0.07, 0.1, 0.112, 0, 0.012], [0, 0.106, 0.118, 0, 0.006], [0.05, 0.106, 0.116]],
@@ -17,9 +17,11 @@ const TORSO: Ring[] = [[0.0, 0.115, 0.082], [0.12, 0.125, 0.088], [0.26, 0.172, 
 const torso = (f: Fam, out = 0): Ring[] => TORSO.map(([y, a, b, c = 0, d = 0]) => [y, a * (0.6 + 0.4 * f.wide) * (0.75 + 0.25 * f.bulk) + out, b * (0.7 + 0.3 * f.bulk) + out, c, d]);
 const limb = (f: Fam, r: Ring[], out = 0): Ring[] => r.map(([y, a, b, c = 0, d = 0]) => [y, a * f.limb + out, b * f.limb + out, c, d]);
 const UPPER: Ring[] = [[-0.265, 0.046, 0.05], [-0.15, 0.056, 0.062, 0.002], [-0.02, 0.054, 0.058]];
-const FORE: Ring[] = [[-0.25, 0.036, 0.04], [-0.13, 0.05, 0.057], [-0.03, 0.054, 0.06], [0.03, 0.044, 0.05]];
-const THIGH: Ring[] = [[-0.4, 0.062, 0.068, 0, 0.004], [-0.2, 0.08, 0.09, 0.004, 0.006], [-0.03, 0.086, 0.094, 0.006]];
-const SHIN: Ring[] = [[-0.4, 0.043, 0.05], [-0.26, 0.056, 0.066, 0, -0.008], [-0.12, 0.064, 0.076, 0, -0.012], [-0.02, 0.056, 0.062]];
+const FORE: Ring[] = [[-0.25, 0.034, 0.038], [-0.17, 0.042, 0.047], [-0.08, 0.055, 0.062], [-0.02, 0.056, 0.063], [0.03, 0.046, 0.052]];
+const THIGH: Ring[] = [[-0.405, 0.058, 0.066, -0.006, 0.01], [-0.3, 0.07, 0.08, -0.008, 0.018], [-0.16, 0.082, 0.09, -0.008, 0.024], [-0.02, 0.086, 0.096, -0.006, 0.016]];
+/** Belly and flanks, measured off the pilot, in the spine's space; and the pelvis, in the hips'. */
+const BELLY: Ring[] = [[-0.05, 0.148, 0.099, 0, 0.038], [0.04, 0.139, 0.098, 0, 0.035], [0.13, 0.145, 0.103, 0, 0.029], [0.24, 0.176, 0.114, 0, 0.022]], PELVIS: Ring[] = [[-0.115, 0.1, 0.086, 0, 0.022], [-0.05, 0.142, 0.102, 0, 0.026], [0.02, 0.154, 0.106, 0, 0.03], [0.08, 0.146, 0.1, 0, 0.036]];
+const SHIN: Ring[] = [[-0.405, 0.04, 0.047, 0, 0.002], [-0.3, 0.045, 0.055, 0, -0.006], [-0.17, 0.06, 0.073, 0, -0.016], [-0.08, 0.062, 0.073, 0, -0.016], [-0.015, 0.054, 0.062, 0, -0.01]];
 /** Hardware on the pilot's flight suit: collar ring, belt, boots, headset and the studs plates lock to. Hidden once armored. */
 export function pilot(k: Kit) {
   const H = Math.PI / 2, stud = cyl(0.012, 0.015, 0.014, 12);
@@ -41,13 +43,13 @@ const hinge = (k: Kit, j: string, r: number, p: P3) => { const z: P3 = [0, 0, -M
 /** Second layer over the base plates: overlapping armor, pistons, hinges and cabling. */
 export const HARDWARE: Partial<Record<Slot, G>> = {
   chest(k, f) { const T = torso(f, 0.03), c = i8(f); if (!c) return; k.pair('spine', 'accent', plate(T, 88, 118, f.n, f.seg + 4, 0.012, { t0: 0.42, t1: 0.66, skew: 14, ...facet(f) })); for (let i = 0; i < 3; i++) k.pair('spine', 'steel', cyl(0.0045, 0.0045, 0.012, 6), [0.045 + i * 0.03, 0.425 - i * 0.004, 0.128 + f.bulk * 0.016], [Math.PI / 2, 0, 0]); for (let i = 0; i < 4; i++) k.pair('spine', 'dark', box(0.05, 0.006, 0.02), [0.09 * f.bulk ** 0.5, 0.215 - i * 0.013, 0.112 * (0.7 + 0.3 * f.bulk)], [0, 0.55, 0]); piston(k, 'spine', [0.105, 0.05, 0.075], [0.135, 0.235, 0.085], 0.011); },
-  waist(k, f) { const A: Ring[] = [[-0.02, 0.127, 0.094], [0.14, 0.132, 0.097]]; for (let i = 0; i < 3; i++) k.add('spine', i % 2 ? 'accent' : 'main', plate(A, -30 + i * 5, 30 - i * 5, 2.4, 20, 0.011, { t0: 0.04 + i * 0.32, t1: 0.33 + i * 0.32 }), [0, 0.012, 0.012]); hinge(k, 'hip', 0.034, [0.088 * f.limb, 0.01, 0]); },
+  waist(k, f) { hinge(k, 'hip', 0.032, [0.09 * f.limb, 0.008, 0.01]); },
   upperArms(k, f) { piston(k, 'shoulder', [0.012, -0.11, -0.066 * f.limb], [0.006, -0.262, -0.058 * f.limb], 0.0095); },
-  forearms(k, f) { hinge(k, 'elbow', 0.03, [0.054 * f.limb, 0, 0]); const F = limb(f, FORE, 0.021); k.pair('elbow', 'accent', plate(F, 40, 140, f.n, f.seg, 0.01, { t0: 0.3, t1: 0.62, skew: 16, ...facet(f) })); k.pair('elbow', 'steel', cyl(0.004, 0.004, 0.15, 8), [-0.045 * f.limb, -0.12, 0.028]); },
-  thighs(k, f) { const H = limb(f, THIGH, 0.022); /* back of the leg */ k.pair('hip', 'main', plate(limb(f, THIGH, 0.016), 128, 232, f.n, f.seg, 0.012, { t0: 0.1, t1: 0.8, ...facet(f) })); k.pair('hip', 'accent', plate(H, 30, 118, f.n, f.seg, 0.012, { t0: 0.52, t1: 0.86, skew: -16, ...facet(f) })); piston(k, 'hip', [0.02, -0.12, -0.1 * f.limb], [0.008, -0.37, -0.078 * f.limb], 0.0125); },
+  forearms(k, f) { hinge(k, 'elbow', 0.028, [0.054 * f.limb, 0, 0]); const F = limb(f, FORE, 0.02); k.pair('elbow', 'accent', plate(F, 42, 138, f.n, f.seg, 0.01, { t0: 0.22, t1: 0.82, lo: 0.74, hi: 0.12, vhi: 0.07, ...facet(f) })); k.pair('elbow', 'steel', cyl(0.004, 0.004, 0.13, 8), [-0.045 * f.limb, -0.12, 0.028]); },
+  thighs(k, f) { const H = limb(f, THIGH, 0.021); k.pair('hip', 'main', plate(limb(f, THIGH, 0.014), 124, 236, f.n, f.seg, 0.012, { t0: 0.16, t1: 0.86, lo: 0.34, hi: 0.18, vlo: 0.07, vhi: -0.05, ...facet(f) })); k.pair('hip', 'accent', plate(H, 40, 124, f.n, f.seg, 0.011, { t0: 0.34, t1: 0.9, lo: 0.72, hi: 0.1, vhi: 0.05, skew: -18, ...facet(f) })); piston(k, 'hip', [0.02, -0.12, -0.082 * f.limb], [0.008, -0.37, -0.068 * f.limb], 0.011); },
   knees(k, f) { hinge(k, 'knee', 0.038, [0.068 * f.limb, 0, 0]); },
-  shins(k, f) { const S = limb(f, SHIN, 0.021); k.pair('knee', 'main', plate(limb(f, SHIN, 0.015), 118, 242, f.n, f.seg, 0.011, { t0: 0.18, t1: 0.82, ...facet(f) })); k.pair('knee', 'accent', plate(S, -34, 34, f.n, f.seg, 0.012, { t0: 0.36, t1: 0.7, ...facet(f) })); for (const x of [-0.02, 0.02]) k.pair('knee', 'steel', cyl(0.0065, 0.0065, 0.17, 10), [x, -0.27, -0.083 * f.limb]); },
-  boots(k, f) { const b = f.limb; hinge(k, 'ankle', 0.026, [0.05 * b, 0, -0.005]); const toe: Ring[] = [[-0.09, 0.05 * b, 0.07, 0, 0.075], [-0.045, 0.044 * b, 0.062, 0, 0.062]]; k.pair('ankle', 'accent', plate(toe, -72, 72, 3, 14, 0.01)); for (const x of [-0.02, 0.02]) k.pair('ankle', 'steel', cyl(0.0045, 0.0045, 0.085, 8), [x, 0.012, 0.045], [0.75, 0, 0]); for (let i = 0; i < 3; i++) k.pair('ankle', 'dark', box(0.012, 0.012, 0.03), [0.047 * b, -0.075 + i * 0.018, 0.02 - i * 0.006]); },
+  shins(k, f) { const S = limb(f, SHIN, 0.022); k.pair('knee', 'main', plate(limb(f, SHIN, 0.014), 112, 248, f.n, f.seg, 0.011, { t0: 0.3, t1: 0.95, lo: 0.5, hi: 0.16, vlo: -0.1, vhi: -0.06, ...facet(f) })); k.pair('knee', 'accent', plate(S, -30, 30, f.n, f.seg + 4, 0.011, { t0: 0.26, t1: 0.86, lo: 0.9, hi: 0.1, vhi: 0.07, ...facet(f) })); for (const x of [-0.016, 0.016]) k.pair('knee', 'steel', cyl(0.006, 0.006, 0.14, 10), [x, -0.315, -0.062 * f.limb]); },
+  boots(k, f) { const b = f.limb; hinge(k, 'ankle', 0.024, [0.05 * b, 0.004, -0.008]); for (const x of [-0.018, 0.018]) k.pair('ankle', 'steel', cyl(0.0045, 0.0045, 0.07, 8), [x, 0.018, 0.056], [0.55, 0, 0]); for (let i = 0; i < 3; i++) k.pair('ankle', 'dark', box(0.01, 0.009, 0.026), [0.052 * b, -0.078 + i * 0.016, 0.004 - i * 0.005]); },
   shoulders(k, f) { for (const z of [-0.045, 0.045]) k.pair('pauldron', 'steel', cyl(0.007, 0.007, 0.012, 6), [0.03, 0.088 * f.limb ** 0.5, z], [0, 0, -0.35]); },
   back(k, f) { for (let i = 0; i < 5; i++) k.add('spine', i % 2 ? 'accent' : 'steel', box(0.045 - i * 0.003, 0.02, 0.02), [0, 0.1 + i * 0.035, -0.112 * (0.7 + 0.3 * f.bulk) - i * 0.004]); },
 };
@@ -60,7 +62,7 @@ export const GEN: Record<Slot, G> = {
     if (c === 1) { pod(0.026); k.pair('head', 'accent', blade([[0, 0], [0.05, 0.02], [-0.11, 0.075], [-0.07, 0]], 0.012), [w * 1.12, 0.02, -0.03], [0, Math.PI / 2, 0]); k.add('head', 'accent', plate(S, -9, 9, f.n, 40, 0.02, { t0: 0.56 }), [0, 0.006, 0.006]); }
     if (c === 2) { k.add('head', 'accent', blade([[0.1, 0], [0.06, 0.028], [-0.24, 0.075], [-0.12, -0.01]], 0.013), [0, 0.125, 0], [0, -Math.PI / 2, 0]); pod(0.02); }
     if (c === 3) { k.add('head', 'main', plate(scale(S, 1.12, 1.16), -75, 75, f.n, f.seg, 0.03, { t0: 0.5, t1: 0.66 })); pod(0.042); k.pair('head', 'accent', box(0.03, 0.12, 0.09), [w * 1.12, -0.055, 0.035]); k.add('head', 'dark', box(0.05, 0.02, 0.12), [0, 0.15, -0.03]); }
-    if (c === 4) { k.pair('head', 'main', blade([[0, -0.03], [0.045, 0], [-0.1, 0.12], [-0.05, 0]], 0.012), [w * 0.98, 0.05, -0.02], [0.0, Math.PI / 2 - 0.25, 0]); }
+    if (c === 4) { k.pair('head', 'main', blade([[0.05, -0.012], [0.02, 0.018], [-0.16, 0.03], [-0.07, -0.016]], 0.01), [w * 1.08, 0.03, -0.01], [0, Math.PI / 2 - 0.14, 0]); }
     if (c === 5) { pod(0.03); for (let i = 0; i < 4; i++) k.add('head', i % 2 ? 'dark' : 'accent', box(0.07 - i * 0.008, 0.024, 0.02), [0, 0.142 - i * 0.02, -0.03 - i * 0.03], [-0.5, 0, 0]); k.pair('head', 'dark', cyl(0.013, 0.016, 0.1, 10), [w * 0.85, -0.075, -0.07], [0.6, 0, 0]); }
     if (c === 6) { k.pair('head', 'glow', tor(0.03, 0.0045), [w * 1.14, 0, -0.01], [0, Math.PI / 2, 0]); pod(0.023); k.pair('head', 'accent', blade([[0, 0], [0.012, 0], [-0.03, 0.15], [-0.04, 0.15]], 0.008), [w * 1.08, 0.03, -0.03], [0, Math.PI / 2, 0]); }
     if (c === 7) { for (const [a, h] of [[0, 0.17], [30, 0.13], [-30, 0.13], [58, 0.09], [-58, 0.09]]) k.add('head', a ? 'accent' : 'main', blade([[-0.011, 0], [0.011, 0], [0, h]], 0.01), [Math.sin(a * 0.0175) * 0.07, 0.09 + Math.cos(a * 0.0175) * 0.03, -0.06], [-0.55, 0, -a * 0.0175]); pod(0.022); }
@@ -68,7 +70,7 @@ export const GEN: Record<Slot, G> = {
   faceplate(k, f) {
     const R = FACE[f.id], c = i8(f), a = 60; k.add('head', c === 4 || c === 1 ? 'main' : 'accent', plate(R, -a, a, Math.min(f.n, 3), f.seg + 6, 0.012, { t1: 0.62, ...facet(f) }));
     k.add('head', 'dark', plate(R, -a + 2, a - 2, Math.min(f.n, 3), f.seg + 6, 0.012, { t0: 0.6 }), [0, 0, -0.007]);
-    if (c === 0) for (let i = -1; i < 2; i++) k.add('head', 'dark', box(0.012, 0.05, 0.01), [i * 0.022, -0.085, 0.118]);
+    if (c === 0) { k.add('head', 'main', plate(R, -11, 11, 2, 40, 0.012, { t0: 0.02, t1: 0.56, lo: 0.5, vhi: 0.05 }), [0, 0, 0.005]); k.pair('head', 'dark', plate(R, 26, 52, 2.4, 40, 0.009, { t0: 0.12, t1: 0.3, skew: -12, lo: 0.3 }), [0.001, 0, 0.001]); }
     if (c === 1) k.pair('head', 'accent', plate(R, 24, 56, 2.3, 30, 0.014, { t0: 0.1, t1: 0.52, skew: -14 }), [0.002, 0, 0.004]);
     if (c === 2) k.add('head', 'main', plate(R, -8, 8, 1.8, 40, 0.014, { t1: 0.56 }), [0, 0, 0.006]);
     if (c === 3) for (let i = 0; i < 4; i++) k.add('head', 'dark', box(0.11, 0.007, 0.012), [0, -0.045 - i * 0.018, 0.125]);
@@ -84,12 +86,11 @@ export const GEN: Record<Slot, G> = {
   },
   chest(k, f) {
     const T = torso(f, 0.022), c = i8(f), n = Math.min(f.n, 3.2), s = f.seg + 4, o = facet(f), th = 0.018;
-    if (c === 0) { k.pair('spine', 'main', plate(T, 10, 80, n, s, th, { t0: 0.5, t1: 0.83 })); k.pair('spine', 'dark', cyl(0.014, 0.014, 0.3, 10), [0.15, 0.3, 0.13], [0.12, 0, -0.35]); k.pair('spine', 'accent', box(0.03, 0.03, 0.03), [0.17, 0.42, 0.115]); k.pair('spine', 'accent', plate(T, 84, 128, n, s, th, { t0: 0.3, t1: 0.66 })); }
-    else {
-      const hi = c === 3 ? 0.9 : 0.86; k.pair('spine', 'main', plate(T, 11, 84, n, s, th, { t0: 0.52, t1: hi, skew: c === 1 || c === 7 ? -10 : c === 4 ? 14 : 0, ...o }));
-      k.pair('spine', c === 5 ? 'dark' : 'accent', plate(T, 16, 78, n, s, th * 0.8, { t0: 0.35, t1: 0.51, skew: 18, ...o })); k.pair('spine', 'main', plate(T, 88, 134, n, s, th, { t0: 0.3, t1: 0.78, ...o }));
-    }
-    k.add('spine', 'main', plate(T, 138, 222, n, s, th, { t0: 0.25, t1: 0.85, ...o })); /* small of the back */ k.add('spine', 'accent', plate(T, 146, 214, n, s, th * 0.7, { t0: 0.05, t1: 0.24, ...o }));
+    const hi = c === 3 ? 0.9 : 0.87, T2 = torso(f, 0.013); k.pair('spine', 'main', plate(T, 9, 90, n, s + 4, th, { t0: 0.5, t1: hi, lo: 0.22, keep: -1, vlo: -0.09, skew: c === 4 ? 12 : -6, ...o }));
+    k.pair('spine', c === 5 ? 'dark' : 'accent', plate(T2, 11, 84, n, s + 2, th * 0.85, { t0: 0.36, t1: 0.56, lo: 0.3, keep: -1, vlo: -0.11, vhi: -0.05, ...o })); k.pair('spine', 'main', plate(torso(f, 0.006), 12, 74, n, s, th * 0.85, { t0: 0.24, t1: 0.42, lo: 0.34, keep: -1, vlo: -0.1, vhi: -0.06, ...o }));
+    k.pair('spine', 'main', plate(T2, 92, 140, n, s, th, { t0: 0.34, t1: 0.82, lo: 0.36, hi: 0.2, vlo: -0.05, ...o })); k.pair('spine', 'dark', box(0.055, 0.012, 0.014), [0.105 * f.bulk ** 0.5, 0.452, 0.088 * f.bulk ** 0.5], [0.5, 0.35, -0.16]);
+    if (c === 0) { k.pair('spine', 'dark', cyl(0.009, 0.009, 0.2, 10), [0.155, 0.3, 0.128], [0.12, 0, -0.3]); k.pair('spine', 'accent', box(0.022, 0.03, 0.022), [0.184, 0.395, 0.116], [0.1, 0, -0.3]); }
+    k.add('spine', 'main', plate(T, 134, 226, n, s, th, { t0: 0.3, t1: 0.86, lo: 0.36, vlo: -0.1, ...o }));
     const col: Ring[] = [[0.44, 0.12, 0.1], [0.52, 0.088 * (0.8 + f.bulk * 0.2), 0.084], [0.56, 0.082, 0.078]]; k.add('spine', 'accent', plate(col, 28, 332, 2, 14, 0.012));
     if (c === 3) { k.pair('spine', 'accent', box(0.13, 0.1, 0.05), [0.105, 0.4, 0.165], [0.1, 0.25, 0]); k.pair('spine', 'dark', cyl(0.01, 0.01, 0.02, 6), [0.15, 0.425, 0.19], [Math.PI / 2, 0, 0]); k.add('spine', 'main', plate([[0.46, 0.17, 0.14], [0.6, 0.15, 0.13]], 60, 300, 4, 12, 0.03)); }
     if (c === 2) k.pair('spine', 'accent', blade([[0, 0], [0.09, 0.1], [0.07, 0.115], [-0.02, 0.03]], 0.014), [0.05, 0.27, 0.13], [0, 0.45, 0]);
@@ -112,8 +113,8 @@ export const GEN: Record<Slot, G> = {
   },
   shoulders(k, f) {
     const c = i8(f), b = f.limb, S: Ring[] = [[-0.085, 0.088 * b, 0.092 * b, 0.012], [-0.02, 0.098 * b, 0.102 * b, 0.01], [0.05, 0.08 * b, 0.086 * b, 0.004], [0.086, 0.03 * b, 0.035 * b]];
-    if (c === 0) { k.pair('pauldron', 'main', plate(S, -20, 200, 3.4, 10, 0.014, { t0: 0.3 })); k.pair('pauldron', 'accent', box(0.05, 0.02, 0.12), [0.05, 0.085, 0]); return; }
-    k.pair('pauldron', 'main', plate(S, -40, 220, f.n, f.seg, 0.018, facet(f)));
+    k.pair('pauldron', 'main', plate(S, -44, 224, f.n, f.seg + 6, 0.016, { t0: 0.24, lo: 0.12, vlo: -0.16, ...facet(f) })); k.pair('pauldron', 'accent', plate(scale(S, 0.94), -36, 216, f.n, f.seg + 4, 0.013, { t0: 0, t1: 0.36, lo: 0.24, vlo: -0.14, ...facet(f) }));
+    if (c === 0) k.pair('pauldron', 'dark', plate(scale(S, 1.05), 62, 118, f.n, 30, 0.01, { t0: 0.34, t1: 0.94, hi: 0.4 }));
     if (c === 1) { k.pair('pauldron', 'accent', plate(scale(S, 1.1), -10, 190, f.n, f.seg, 0.014, { t0: 0.02, t1: 0.3 })); k.pair('pauldron', 'accent', blade([[0, 0], [0.03, 0.005], [-0.12, 0.05], [-0.09, 0]], 0.014), [0.075, 0.05, -0.02], [0, Math.PI / 2, 0]); }
     if (c === 2) k.pair('pauldron', 'accent', blade([[0.05, -0.01], [0.03, 0.02], [-0.2, 0.05], [-0.06, -0.02]], 0.012), [0.095, 0.02, 0], [0, Math.PI / 2, 0.2]);
     if (c === 3) { k.pair('pauldron', 'main', plate(scale(S, 1.18), -45, 225, 5, 12, 0.03, { t0: 0.3, t1: 0.9 }), [0.012, 0.025, 0]); k.pair('pauldron', 'accent', box(0.05, 0.1, 0.17), [0.15, 0.02, 0], [0, 0, 0.15]); k.pair('pauldron', 'dark', cyl(0.012, 0.012, 0.02, 6), [0.178, 0.03, 0.05], [0, 0, 1.4]); k.pair('pauldron', 'dark', cyl(0.012, 0.012, 0.02, 6), [0.178, 0.03, -0.05], [0, 0, 1.4]); }
@@ -123,14 +124,14 @@ export const GEN: Record<Slot, G> = {
     if (c === 7) for (let i = 0; i < 3; i++) k.pair('pauldron', i === 1 ? 'main' : 'accent', plate(scale(S, 1.08 + i * 0.09), -20 + i * 14, 200 - i * 14, 2.1, 22, 0.012, { t0: 0.16 + i * 0.12, t1: 0.42 + i * 0.14 }), [i * 0.008, i * 0.014, 0]);
   },
   upperArms(k, f) {
-    const c = i8(f), U = limb(f, UPPER, 0.01); k.pair('shoulder', 'main', plate(U, -30, 210, f.n, f.seg, 0.012, { t0: 0.08, t1: 0.78, ...facet(f) }));
+    const c = i8(f), U = limb(f, UPPER, 0.01); k.pair('shoulder', 'main', plate(U, -40, 220, f.n, f.seg + 2, 0.012, { t0: 0.04, t1: 0.9, lo: 0.1, vlo: 0.08, ...facet(f) }));
     if (c === 0) k.pair('shoulder', 'dark', cyl(0.011, 0.011, 0.2, 8), [-0.045, -0.15, 0.03]); if (c === 1 || c === 7) k.pair('shoulder', 'accent', plate(U, 50, 130, 2.4, 20, 0.012, { t0: 0.2, t1: 0.7 }), [0.006, 0, 0]);
     if (c === 3) k.pair('shoulder', 'accent', box(0.03, 0.11, 0.08), [0.085, -0.15, 0]); if (c === 5) vents(k, 'shoulder', 4, 0.03, [0.045, -0.11, 0.06], 0.6); if (c === 6) for (const y of [-0.1, -0.16, -0.22]) k.pair('shoulder', y === -0.16 ? 'glow' : 'accent', tor(0.062, 0.005), [0, y, 0], [Math.PI / 2, 0, 0]);
     if (c === 2 || c === 4) k.pair('shoulder', 'accent', blade([[0, 0], [0.02, 0], [-0.03, 0.12], [-0.04, 0.12]], 0.01), [0.062 * f.limb, -0.22, 0], [0, Math.PI / 2, 0]);
   },
   forearms(k, f) {
-    const c = i8(f), F = limb(f, FORE, 0.012); k.pair('elbow', 'main', plate(F, -10, 190, f.n, f.seg, 0.014, { t0: 0.2, t1: 0.95, ...facet(f) })); k.pair('elbow', c === 0 ? 'dark' : 'accent', plate(F, 200, 340, f.n, f.seg, 0.012, { t0: 0.24, t1: 0.86, ...facet(f) }));
-    if (c === 0) { k.pair('elbow', 'accent', cyl(0.014, 0.014, 0.17, 10), [0.075, -0.1, 0]); k.pair('elbow', 'dark', cyl(0.009, 0.009, 0.22, 8), [0.075, -0.11, 0]); }
+    const c = i8(f), F = limb(f, FORE, 0.012); k.pair('elbow', 'main', plate(F, -24, 204, f.n, f.seg + 4, 0.014, { t0: 0.1, t1: 1, hi: 0.34, vlo: 0.05, vhi: 0.02, ...facet(f) })); k.pair('elbow', c === 0 ? 'dark' : 'accent', plate(limb(f, FORE, 0.007), 196, 344, f.n, f.seg, 0.011, { t0: 0.12, t1: 0.84, hi: 0.2, vhi: -0.08, ...facet(f) }));
+    if (c === 0) { k.pair('elbow', 'dark', cyl(0.007, 0.007, 0.16, 8), [0.05, -0.11, -0.055]); }
     if (c === 1) k.pair('elbow', 'main', blade([[0, -0.09], [0.022, 0.02], [0, 0.1], [-0.02, 0.02]], 0.016), [0.074, -0.06, -0.006], [0, Math.PI / 2, -0.06]);
     if (c === 2) k.pair('elbow', 'accent', blade([[0.01, -0.16], [0.02, -0.02], [-0.06, 0.13], [-0.03, -0.02]], 0.01), [0.064, -0.05, -0.01], [0, Math.PI / 2, 0]);
     if (c === 3) { k.pair('elbow', 'main', box(0.05, 0.19, 0.13), [0.082, -0.1, 0]); k.pair('elbow', 'accent', box(0.02, 0.05, 0.09), [0.11, -0.06, 0]); } if (c === 4) k.pair('elbow', 'main', blade([[0, -0.14], [0.03, 0], [-0.05, 0.1], [-0.02, 0]], 0.014), [0.06, -0.05, -0.02], [0, Math.PI / 2 + 0.3, 0]);
@@ -149,28 +150,28 @@ export const GEN: Record<Slot, G> = {
     k.pair('wrist', m, box(0.018, 0.045, 0.02, 0.4), [-0.012, -0.055, 0.05 * b], [0.5, 0, -0.3]);
   },
   waist(k, f) {
-    const c = i8(f), n = Math.min(f.n, 3), W: Ring[] = [[-0.01, 0.13, 0.096], [0.07, 0.122, 0.092], [0.16, 0.13, 0.096], [0.2, 0.142, 0.104]], o = facet(f), rows = c === 3 ? 2 : 3;
-    for (let i = 0; i < rows; i++) k.pair('spine', i % 2 ? 'accent' : 'main', plate(W, 4, 62, n, f.seg + 4, 0.012, { t0: i / rows + 0.02, t1: (i + 0.88) / rows, rows: 3, ...o }));
-    const B: Ring[] = [[-0.02, 0.142 * f.bulk ** 0.4, 0.108], [0.04, 0.14 * f.bulk ** 0.4, 0.104]]; k.add('hips', 'accent', plate(B, -180, 180, n, f.seg, 0.016, { rows: 2 })); k.add('hips', 'dark', box(0.055, 0.05, 0.025), [0, 0.01, 0.112]);
-    k.add('hips', 'main', blade([[-0.05, 0.03], [0.05, 0.03], [0.03, -0.07], [0, -0.11], [-0.03, -0.07]], 0.02), [0, -0.035, 0.095], [0.18, 0, 0]);
-    k.pair('hips', 'main', blade([[-0.055, 0.04], [0.055, 0.04], [0.05, -0.05 * f.bulk], [0, -0.1 * f.bulk], [-0.05, -0.05 * f.bulk]], 0.018), [0.15 * f.bulk ** 0.6, -0.03, 0], [0, Math.PI / 2, 0.16]);
+    const c = i8(f), n = Math.min(f.n, 2.8), w = 0.93 + 0.07 * f.bulk, A = scale(BELLY, w).map(([y, a, b, x, z]) => [y, a + 0.006, b + 0.006, x, z] as Ring), H = scale(PELVIS, w).map(([y, a, b, x, z]) => [y, a + 0.008, b + 0.008, x, z] as Ring), o = facet(f), sg = f.seg + 4;
+    for (let i = 0; i < 4; i++) { const t = 0.05 + i * 0.205; k.pair('spine', i % 2 ? 'accent' : 'main', plate(A, 4, 46 + i * 5, n, sg, 0.011, { t0: t, t1: t + 0.235, lo: 0.16, keep: -1, vlo: -0.06, vhi: -0.045, ...o }), [0, 0, 0.002 * i]); k.pair('spine', i % 2 ? 'dark' : 'main', plate(A, 54 + i * 4, 118, n, sg, 0.01, { t0: t, t1: t + 0.215, hi: 0.06, vlo: -0.04, vhi: -0.04, ...o })); }
+    k.add('spine', 'dark', plate(A, -5, 5, n, 60, 0.008, { t0: 0.02, t1: 0.95 }), [0, 0, -0.002]); for (let i = 0; i < 3; i++) k.add('spine', i % 2 ? 'accent' : 'main', plate(A, 126, 234, n, sg, 0.011, { t0: 0.04 + i * 0.26, t1: 0.33 + i * 0.26, lo: 0.16, vlo: -0.07, vhi: -0.05, ...o }));
+    k.add('hips', 'accent', plate(H, -180, 180, n, sg, 0.012, { t0: 0.8, t1: 1, rows: 2 })); k.pair('hips', 'main', plate(H, 14, 78, n, sg, 0.013, { t0: 0.32, t1: 0.82, lo: 0.62, keep: 1, vlo: -0.1, ...o })); k.pair('hips', 'main', plate(H, 98, 176, n, sg, 0.013, { t0: 0.2, t1: 0.82, lo: 0.3, vlo: -0.06, ...o })); k.add('hips', 'dark', box(0.05, 0.034, 0.018), [0, 0.066, 0.142 * w], [0.05, 0, 0]);
+    k.add('hips', 'main', blade([[-0.042, 0.05], [0.042, 0.05], [0.032, -0.03], [0, -0.095], [-0.032, -0.03]], 0.018), [0, 0.0, 0.136 * w], [0.12, 0, 0]);
+    k.pair('hips', 'main', blade([[-0.055, 0.04], [0.055, 0.04], [0.05, -0.05 * f.bulk], [0, -0.1 * f.bulk], [-0.05, -0.05 * f.bulk]], 0.018), [0.168 * f.bulk ** 0.6, -0.012, 0.03], [0, Math.PI / 2, 0.14]);
     if (c === 3) k.pair('hips', 'main', box(0.1, 0.13, 0.03), [0.085, -0.075, 0.12], [-0.15, 0.2, 0]); if (c === 2 || c === 7) k.pair('hips', 'accent', blade([[0, 0], [0.03, 0], [-0.04, -0.2], [-0.05, -0.14]], 0.01), [0.12, 0, -0.08], [0, Math.PI / 2 - 0.5, 0]);
     if (c === 5) k.pair('hips', 'dark', cyl(0.026, 0.026, 0.09, 14), [0.13, 0.005, -0.07], [Math.PI / 2, 0, 0]); if (c === 0) k.pair('hips', 'dark', box(0.05, 0.06, 0.035), [0.09, -0.01, 0.105], [0, 0.4, 0]);
   },
   thighs(k, f) {
-    const c = i8(f), T = limb(f, THIGH, 0.012), o = facet(f); k.pair('hip', 'main', plate(T, -42, 132, f.n, f.seg, 0.016, { t0: 0.1, t1: 0.88, ...o })); k.pair('hip', c === 0 ? 'dark' : 'accent', plate(T, 142, 308, f.n, f.seg, 0.013, { t0: 0.12, t1: 0.74, ...o }));
+    const c = i8(f), T = limb(f, THIGH, 0.012), o = facet(f); k.pair('hip', 'main', plate(T, -50, 62, f.n, f.seg + 4, 0.016, { t0: 0.12, t1: 0.93, lo: 0.24, hi: 0.1, vlo: 0.06, vhi: 0.04, ...o })); k.pair('hip', 'main', plate(limb(f, THIGH, 0.007), 56, 134, f.n, f.seg, 0.013, { t0: 0.1, t1: 0.9, lo: 0.1, vlo: -0.05, ...o })); k.pair('hip', c === 0 ? 'dark' : 'accent', plate(limb(f, THIGH, 0.007), 226, 304, f.n, f.seg, 0.012, { t0: 0.1, t1: 0.66, vhi: -0.06, ...o }));
     if (c === 1) k.pair('hip', 'accent', plate(T, 40, 74, 2.3, 30, 0.012, { t0: 0.25, t1: 0.86, skew: -20 }), [0.005, 0, 0.004]); if (c === 3) k.pair('hip', 'accent', box(0.03, 0.22, 0.13), [0.12, -0.18, 0]); if (c === 5) vents(k, 'hip', 6, 0.035, [0.07, -0.12, 0.088], 0.6, 0.02);
     if (c === 6) k.pair('hip', 'glow', plate(T, 42, 46, 2.5, 60, 0.01, { t0: 0.15, t1: 0.8, skew: 24 }), [0.004, 0, 0.003]); if (c === 0) k.pair('hip', 'dark', cyl(0.013, 0.013, 0.26, 8), [0.09, -0.2, 0.02]); if (c === 7) k.pair('hip', 'accent', plate(scale(T, 1.1), 20, 110, 2.1, 22, 0.012, { t0: 0.52, t1: 0.95, skew: -14 }));
     if (c === 2 || c === 4) k.pair('hip', 'accent', blade([[0, -0.15], [0.025, 0], [-0.03, 0.14], [-0.03, 0]], 0.01), [0.088 * f.limb + 0.01, -0.2, 0], [0, Math.PI / 2, 0]);
   },
   knees(k, f) {
-    const c = i8(f), b = f.limb, K: Ring[] = [[-0.065, 0.045 * b, 0.07 * b, 0, 0.012], [0, 0.062 * b, 0.086 * b, 0, 0.01], [0.065, 0.05 * b, 0.07 * b, 0, 0.012]]; k.pair('knee', 'accent', plate(K, -62, 62, f.n, f.seg + 4, 0.018, facet(f)));
+    const c = i8(f), b = f.limb, K: Ring[] = [[-0.065, 0.045 * b, 0.07 * b, 0, 0.012], [0, 0.062 * b, 0.086 * b, 0, 0.01], [0.065, 0.05 * b, 0.07 * b, 0, 0.012]]; k.pair('knee', 'accent', plate(K, -74, 74, f.n, f.seg + 6, 0.018, { lo: 0.45, hi: 0.35, vlo: -0.1, vhi: 0.16, ...facet(f) })); k.pair('knee', 'dark', solid([[-0.05, 0.05 * b, 0.058 * b, 0, -0.004], [0.06, 0.052 * b, 0.062 * b, -0.004, 0]], 2.2, 14));
     if (c === 1 || c === 7) k.pair('knee', 'main', blade([[-0.02, 0], [0, 0.075], [0.02, 0], [0, -0.06]], 0.018), [0, 0.01, 0.1 * b]); if (c === 2 || c === 4) k.pair('knee', 'main', blade([[-0.022, 0], [0.022, 0], [0, 0.13]], 0.014), [0, 0.02, 0.09 * b], [-0.12, 0, 0]);
     if (c === 3) { k.pair('knee', 'main', box(0.12, 0.09, 0.04), [0, 0, 0.115]); k.pair('knee', 'dark', cyl(0.016, 0.016, 0.02, 6), [0, 0, 0.14], [Math.PI / 2, 0, 0]); } if (c === 6) k.pair('knee', 'glow', tor(0.022, 0.005), [0, 0, 0.1], [0, 0, 0]); if (c === 5) k.pair('knee', 'dark', box(0.07, 0.015, 0.03), [0, 0, 0.1]); if (c === 0) k.pair('knee', 'dark', cyl(0.03, 0.03, 0.13, 12), [0, 0, 0], [0, 0, Math.PI / 2]);
   },
   shins(k, f) {
-    const c = i8(f), S = limb(f, SHIN, 0.012), o = facet(f); k.pair('knee', 'main', plate(S, -68, 68, f.n, f.seg + 2, 0.016, { t0: 0.06, t1: 0.86, ...o })); k.pair('knee', c === 0 ? 'dark' : 'main', plate(S, 78, 282, f.n, f.seg, 0.014, { t0: 0.1, t1: 0.88, ...o }));
-    k.pair('knee', 'accent', plate(S, -7, 7, f.n, 60, 0.02, { t0: 0.08, t1: 0.8 }), [0, 0, 0.006]);
+    const c = i8(f), S = limb(f, SHIN, 0.012), o = facet(f); k.pair('knee', 'main', plate(S, -74, 74, f.n, f.seg + 4, 0.016, { t0: 0.02, t1: 0.9, hi: 0.2, vlo: 0.05, vhi: 0.05, ...o })); k.pair('knee', c === 0 ? 'dark' : 'accent', plate(limb(f, SHIN, 0.006), 70, 290, f.n, f.seg + 2, 0.013, { t0: 0.02, t1: 0.94, vlo: 0.05, ...o }));
     if (c === 1) k.pair('knee', 'accent', blade([[0, -0.12], [0.02, 0.05], [-0.06, 0.09], [-0.03, 0]], 0.012), [0.072, -0.14, -0.03], [0, Math.PI / 2, 0]); if (c === 2) k.pair('knee', 'accent', blade([[0, -0.15], [0.02, 0.02], [-0.13, 0.12], [-0.03, 0]], 0.01), [0.062, -0.14, -0.05], [0, Math.PI / 2, 0]);
     if (c === 3) { k.pair('knee', 'main', plate(scale(S, 1.2), -80, 80, 5, 12, 0.03, { t0: 0, t1: 0.5 })); k.pair('knee', 'accent', box(0.035, 0.18, 0.1), [0.1, -0.2, -0.01]); } if (c === 5) for (let i = 0; i < 5; i++) k.pair('knee', i % 2 ? 'glow' : 'dark', box(0.05, 0.009, 0.02), [0, -0.1 - i * 0.03, -0.092]);
     if (c === 6) for (const y of [-0.12, -0.2, -0.28]) k.pair('knee', y === -0.2 ? 'glow' : 'accent', tor(0.082, 0.006), [0, y, -0.008], [Math.PI / 2, 0, 0], [0.9, 1, 1]); if (c === 7) k.pair('knee', 'accent', plate(scale(S, 1.14), 70, 170, 2.1, 22, 0.012, { t0: 0.3, t1: 0.86, skew: 20 })); if (c === 4) k.pair('knee', 'accent', blade([[0, -0.16], [0.02, 0], [-0.07, 0.12], [-0.03, 0]], 0.012), [0.055, -0.14, -0.05], [0, Math.PI / 2 + 0.3, 0]);
@@ -178,7 +179,7 @@ export const GEN: Record<Slot, G> = {
   },
   boots(k, f) {
     const c = i8(f), b = 0.55 + 0.45 * f.limb, toe = c === 2 || c === 4 ? 0.2 : c === 3 ? 0.165 : 0.18; const prof: [number, number][] = [[-0.085, -0.1], [toe, -0.1], [toe * 0.97, -0.072], [0.085, -0.03], [0.05, 0.035], [-0.06, 0.035], [-0.09, -0.04]];
-    k.pair('ankle', 'main', blade(prof, 0.092 * b, 0.16), [0, 0, 0], [0, -Math.PI / 2, 0]); k.pair('ankle', 'dark', box(0.1 * b, 0.018, toe + 0.1), [0, -0.1, (toe - 0.09) / 2]); k.pair('ankle', 'accent', box(0.085 * b, 0.022, 0.05), [0, -0.075, toe - 0.03], [0.25, 0, 0]);
+    void prof; const L = (toe + 0.09) / 2, m = (toe - 0.09) / 2, B: Ring[] = [[-0.1, 0.05 * b, L, 0, m], [-0.07, 0.05 * b, L * 0.97, 0, m * 0.96], [-0.035, 0.049 * b, L * 0.86, 0, m * 0.72], [0.01, 0.049 * b, L * 0.64, 0, 0.018], [0.05, 0.05 * b, L * 0.5, 0, -0.008]], out = (q: number) => B.map(([y, a, e, x, z]) => [y, a + q, e + q, x, z] as Ring); k.pair('ankle', 'main', solid(B, 2.6, 16, 10)); k.pair('ankle', 'dark', solid([[-0.112, 0.053 * b, L + 0.004, 0, m], [-0.094, 0.054 * b, L + 0.006, 0, m]], 2.6, 16, 2)); k.pair('ankle', 'accent', plate(out(0.006), -70, 70, 2.6, 16, 0.01, { t0: 0.05, t1: 0.5, hi: 0.3, vhi: 0.1 })); k.pair('ankle', 'main', plate(out(0.008), 116, 244, 2.6, 14, 0.011, { t0: 0.12, t1: 0.96, hi: 0.3, vhi: 0.06 }));
     if (c === 3) { k.pair('ankle', 'main', box(0.15, 0.07, 0.17), [0, -0.055, 0.05]); k.pair('ankle', 'accent', box(0.13, 0.03, 0.04), [0, -0.08, 0.155]); } if (c === 1 || c === 7 || c === 2) k.pair('ankle', 'accent', blade([[0, 0], [0.05, -0.01], [-0.08, 0.075], [-0.05, 0]], 0.01), [0.05 * b, 0, -0.01], [0, Math.PI / 2, 0]);
     if (c === 5) vents(k, 'ankle', 3, 0.03, [0.045, -0.01, -0.06], Math.PI / 2); if (c === 6) k.pair('ankle', 'glow', box(0.096 * b, 0.005, 0.14), [0, -0.082, 0.02]); if (c === 0) k.pair('ankle', 'dark', box(0.11, 0.025, 0.03), [0, -0.02, 0.06], [0.5, 0, 0]);
   },

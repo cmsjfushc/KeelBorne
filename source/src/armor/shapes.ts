@@ -5,7 +5,7 @@ import { clamp, lerp } from '../core/math';
 /** y, half-width, half-depth, x offset, z offset */
 export type Ring = [number, number, number, number?, number?];
 const D = Math.PI / 180;
-/** Level of refinement: 1 as modeled, 2 subdivides every surface once more so curves and corners stay round up close. */ export const detail = { k: 1 };
+/** Level of refinement: 1 as modeled, 2 subdivides every surface once more so curves and corners stay round up close. */ export const detail = { k: 1, /** Share of plate segments to keep. Enemy copies of the armor are seen from afar. */ share: 1 };
 export function ringAt(R: Ring[], t: number): Required<Ring> {
   const f = clamp(t) * (R.length - 1), i = Math.min(Math.floor(f), R.length - 2), u = f - i, g = (k: number, j: number) => (R[clamp(k, 0, R.length - 1)][j] ?? 0) as number;
   const c = (j: number) => { const a = g(i - 1, j), b = g(i, j), d = g(i + 1, j), e = g(i + 2, j); return 0.5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u * u * u); };
@@ -18,19 +18,20 @@ export function onRing(R: Ring[], t: number, deg: number, n: number, inset = 0):
   return [cx + px * Math.max(rx - inset, 0.001), y, cz + pz * Math.max(rz - inset, 0.001)];
 }
 /** A curved plate with thickness and beveled edges, cut from a loft between two angles. */
-export function plate(R: Ring[], a0: number, a1: number, n: number, seg: number, th = 0.012, o: { rows?: number; t0?: number; t1?: number; skew?: number; flat?: boolean } = {}): THREE.BufferGeometry {
-  seg *= detail.k; const full = a1 - a0 >= 359, rows = (o.rows ?? Math.max(2, (R.length - 1) * 3)) * (o.flat ? 1 : detail.k), cols = Math.max(2, Math.round((seg * (a1 - a0)) / 180)), t0 = o.t0 ?? 0, t1 = o.t1 ?? 1, bev = th * 0.45;
+export function plate(R: Ring[], a0: number, a1: number, n: number, seg: number, th = 0.012, o: { rows?: number; t0?: number; t1?: number; skew?: number; flat?: boolean; /** How much narrower the plate gets at its low and high end, 0 to 1. */ lo?: number; hi?: number; /** How far the middle of the low and high edge is pushed along the loft. */ vlo?: number; vhi?: number; /** Side the taper keeps: -1 the a0 edge, 1 the a1 edge. */ keep?: number } = {}): THREE.BufferGeometry {
+  seg *= detail.k * detail.share; const full = a1 - a0 >= 359, rows = Math.max(o.flat ? 1 : 2, Math.round((o.rows ?? Math.max(o.vlo || o.vhi || o.lo || o.hi ? 5 : 2, Math.ceil((R.length - 1) * 2.4))) * (o.flat ? 1 : detail.k * detail.share))), cols = Math.max(2, Math.round((seg * (a1 - a0)) / 180)), t0 = o.t0 ?? 0, t1 = o.t1 ?? 1, bev = th * 0.45;
   const us: [number, number][] = [], vs: [number, number][] = [];
   const bu = Math.min(0.06, 0.5 / cols), bv = Math.min(0.06, 0.4 / rows);
   if (full) for (let i = 0; i <= cols; i++) us.push([i / cols, 0]); else { us.push([0, th], [0, bev]); for (let i = 0; i <= cols; i++) us.push([lerp(bu, 1 - bu, i / cols), 0]); us.push([1, bev], [1, th]); }
   vs.push([0, th], [0, bev]); for (let i = 0; i <= rows; i++) vs.push([lerp(bv, 1 - bv, i / rows), 0]); vs.push([1, bev], [1, th]);
   const pos: number[] = [], idx: number[] = [], W = us.length;
-  for (const [v, iv] of vs) for (const [u, iu] of us) pos.push(...onRing(R, lerp(t0, t1, v), lerp(a0, a1, u) + (o.skew ?? 0) * (v - 0.5), n, Math.max(iu, iv)));
+  const shaped = !!(o.lo || o.hi || o.vlo || o.vhi), at = (v: number, u: number, d: number) => { let t = lerp(t0, t1, v), a = lerp(a0, a1, u); if (shaped) { const k = 1 - (o.lo ?? 0) * (1 - v) ** 1.6 - (o.hi ?? 0) * v ** 1.6, c = o.keep === -1 ? a0 : o.keep === 1 ? a1 : (a0 + a1) / 2, p = o.keep === -1 ? 1 - u : o.keep === 1 ? u : 1 - Math.abs(2 * u - 1); a = c + (a - c) * k; t += p * ((o.vlo ?? 0) * (1 - v) + (o.vhi ?? 0) * v); } return onRing(R, t, a + (o.skew ?? 0) * (v - 0.5), n, d); };
+  for (const [v, iv] of vs) for (const [u, iu] of us) pos.push(...at(v, u, Math.max(iu, iv)));
   for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, c = a + W, d = c + 1; idx.push(a, b, d, a, d, c); }
   // back face, so open plates read as solid from any side
   // plate-space coordinates in meters, used to cut seams and rivets into the paint
   const mid = onRing(R, lerp(t0, t1, 0.5), a0, n), pw = (() => { let L = 0, p = mid; for (let i = 1; i <= 8; i++) { const q = onRing(R, lerp(t0, t1, 0.5), lerp(a0, a1, i / 8), n); L += Math.hypot(q[0] - p[0], q[2] - p[2]); p = q; } return L; })(), ph = Math.abs(ringAt(R, t1)[0] - ringAt(R, t0)[0]), pl: number[] = []; for (const [v] of vs) for (const [u] of us) pl.push(u * pw, v * ph, full ? -pw : pw, ph);
-  const m = pos.length / 3; for (let i = 0; i < us.length * 2; i++) pl.push(0, 0, 0, 0); for (const v of [0, 1]) for (const u of us) pos.push(...onRing(R, lerp(t0, t1, v), lerp(a0, a1, u[0]) + (o.skew ?? 0) * (v - 0.5), n, th));
+  const m = pos.length / 3; for (let i = 0; i < us.length * 2; i++) pl.push(0, 0, 0, 0); for (const v of [0, 1]) for (const u of us) pos.push(...at(v, u[0], th));
   if (!full) for (let i = 0; i < W - 1; i++) idx.push(m + i, m + W + i + 1, m + i + 1, m + i, m + W + i, m + W + i + 1);
   const rising = ringAt(R, t1)[0] > ringAt(R, t0)[0]; if (!rising) for (let i = 0; i < idx.length; i += 3) { const k = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = k; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('pl', new THREE.Float32BufferAttribute(pl, 4)); g.setIndex(idx);

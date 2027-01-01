@@ -7,7 +7,7 @@ const F: Record<Finish, { m: number; r: number; c: number; cr: number; irid?: nu
 /** Paint with object-space scratches. `wear` rises as armor is lost in combat. */
 export function paint(color: string, finish: Finish, wear: { value: number }) {
   const f = F[finish], m = new THREE.MeshPhysicalMaterial({ color, metalness: f.m, roughness: f.r, clearcoat: f.c, clearcoatRoughness: f.cr, iridescence: f.irid ?? 0, iridescenceIOR: 1.6, envMapIntensity: 1.25, side: THREE.DoubleSide });
-  const base = finish === 'worn' ? 0.42 : 0, kind = finish === 'brushed' ? 1 : finish === 'carbon' ? 2 : 0;
+  const base = finish === 'worn' ? 0.3 : 0, kind = finish === 'brushed' ? 1 : finish === 'carbon' ? 2 : 0;
   m.onBeforeCompile = (s) => {
     s.uniforms.uWear = wear; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pl; varying vec3 vO; varying vec4 vPl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position; vPl=pl;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>

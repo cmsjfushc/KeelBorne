@@ -1,5 +1,5 @@
 /** Tiny typed UI state store shared by the engine and React. */
-export type Screen = 'loading' | 'menu' | 'garage' | 'weapons' | 'research' | 'missions' | 'settings' | 'play' | 'pause' | 'map' | 'briefing' | 'result' | 'assembly' | 'deploy' | 'dead';
+export type Screen = 'loading' | 'menu' | 'garage' | 'weapons' | 'research' | 'missions' | 'settings' | 'play' | 'pause' | 'map' | 'briefing' | 'result' | 'assembly' | 'deploy' | 'dead' | 'draft';
 export interface Result { title: string; ok: boolean; lines: string[]; rewards: string[]; unlocks: string[]; time: number; missionId?: string }
 export interface UI { screen: Screen; back: Screen; progress: number; loadText: string; result: Result | null; briefing: string | null; toast: { id: number; text: string } | null; assembling: string | null; inWorld: boolean }
 export const ui: UI = { screen: 'loading', back: 'menu', progress: 0, loadText: 'Waking the keel core', result: null, briefing: null, toast: null, assembling: null, inWorld: false };

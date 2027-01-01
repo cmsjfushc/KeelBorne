@@ -39,7 +39,9 @@ function skinMat(l: Look, u: U) {
 /** Woven flight suit with a yoke, ribbed joints, side stripes, seams, a zip, gloves and boots, all placed by where they sit on the body. */
 function clothMat(l: { main: string; accent: string }, u: U) {
   const m = new THREE.MeshPhysicalMaterial({ color: l.main, roughness: 0.86, sheen: 0.5, sheenRoughness: 0.7, sheenColor: new THREE.Color(l.main).lerp(new THREE.Color('#ffffff'), 0.4) }); m.customProgramCacheKey = () => 'cloth'; u.uAcc = { value: new THREE.Color(l.accent) };
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); vary(s, 'transformed+=normal*(-slim+.007*smoothstep(-.78,-.86,position.y));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vC,vR; uniform vec3 uAcc; ${NOISE} float seam(float d,float w){ return 1.-smoothstep(w*.4,w,abs(d)); } float gH=0.;`)
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); vary(s, 'transformed+=normal*(-slim+(slim>.001?-.022:.007)*smoothstep(-.78,-.86,position.y));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vC,vR; uniform float slim; uniform vec3 uAcc; ${NOISE} float seam(float d,float w){ return 1.-smoothstep(w*.4,w,abs(d)); } float gH=0.;`)
+    .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+      if(slim>.001){ /* under armor: black ribbed underlayer */ float y=vR.y*150.,aa=fwidth(y); float rb=abs(fract(y)-.5)*2.; rb=mix(rb,.5,smoothstep(.3,.9,aa)); diffuseColor.rgb=vec3(.018,.021,.024)*(.55+.9*rb); }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
       if(abs(vC.x)<.1&&vC.y>.688-.22*vC.z) discard; vec3 c=diffuseColor.rgb, p=vC; float ax=abs(p.x), arm=smoothstep(.150,.165,ax)*step(-.24,p.y)*step(p.y,.60), la=arm>.5?ax-.215:ax-.1; float rough=.86;
       float rib=(1.-smoothstep(.035,.055,abs(p.y-.26)))*arm+(1.-smoothstep(.05,.07,abs(p.y+.48)))*(1.-arm)+(1.-smoothstep(.03,.045,abs(p.y-.10)))*(1.-arm); /* bends */
